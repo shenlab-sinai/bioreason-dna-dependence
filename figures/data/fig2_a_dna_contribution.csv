@@ -1,0 +1,7 @@
+split,model_size,perturbation,n,accuracy_intact,accuracy_perturbed,dna_contribution,ci90_lo,ci90_hi
+released,1.7B,sequence shuffle,290,92.76,93.1,-0.345,-3.292,2.602
+released,1.7B,DNA swap,290,92.76,91.72,1.034,-1.684,3.753
+released,4B,sequence shuffle,290,94.83,96.55,-1.724,-4.191,0.743
+released,4B,DNA swap,290,94.83,96.21,-1.379,-4.036,1.278
+held-out gene,1.7B,sequence shuffle,292,72.26,70.89,1.37,-2.19,4.93
+held-out gene,1.7B,DNA swap,292,72.26,71.92,0.342,-3.084,3.769

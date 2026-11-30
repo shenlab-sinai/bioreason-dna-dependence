@@ -1,0 +1,24 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpuexpress
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 480
+#BSUB -o logs/probs_%J.out
+#BSUB -e logs/probs_%J.err
+set -eo pipefail
+module load python/3.12.5 cuda/13.0.0
+export CC=/usr/bin/gcc CXX=/usr/bin/g++
+export CUDA_HOME=$(dirname $(dirname $(which nvcc)))
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$(python3 -c "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"):$LD_LIBRARY_PATH
+export CUDA_VISIBLE_DEVICES=0 VLLM_WORKER_MULTIPROC_METHOD=spawn
+A=${BIOREASON_DATA}; VENV=$A/venv_bioreason; source $VENV/bin/activate
+CACHE_DIR=${BIOREASON_DATA}/hf_cache_models
+export HF_HOME=$CACHE_DIR HUGGINGFACE_HUB_CACHE=$CACHE_DIR HF_DATASETS_CACHE=$CACHE_DIR
+export TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 WANDB_MODE=offline PYTHONNOUSERSITE=1
+export PYTHONPATH="$A/BioReason:$VENV/lib/python3.12/site-packages"
+export VLLM_HOST_IP=$(hostname -I | awk '{print $1}') FLASHINFER_WORKSPACE_BASE=${BIOREASON_WORK}/cache/flashinfer_$LSB_JOBID
+cd $A/BioReason
+D=$A/clinvar_data/dna_llm_dataset_gene_holdout; O=$A/clinvar_evals/class_scores
+python ${BIOREASON_CODE}/experiments/clinvar_models/score_class_probabilities.py --ckpt_dir $A/clinvar_hf/$M --cache_dir $CACHE_DIR --data $D/$DATA --out $O/probs_$M${SFX}.csv ${LIMIT:+--limit $LIMIT}

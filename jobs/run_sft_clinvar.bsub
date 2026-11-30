@@ -1,0 +1,13 @@
+#!/bin/bash
+#BSUB -J clinvar_sft
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 8
+#BSUB -R "rusage[mem=16000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 4320
+#BSUB -o logs/clinvar_sft_%J.out
+#BSUB -e logs/clinvar_sft_%J.err
+
+cd ${BIOREASON_CODE}
+bash jobs/sh_sft_clinvar.sh

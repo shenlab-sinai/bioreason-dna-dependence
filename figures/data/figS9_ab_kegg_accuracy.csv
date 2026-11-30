@@ -1,0 +1,25 @@
+split,model_size,run,condition,n,accuracy,lo,hi
+held-out question,1.7B,main,intact DNA,294,84.01,79.4,87.8
+held-out question,1.7B,main,embedding shuffle,294,84.01,79.4,87.8
+held-out question,1.7B,main,text-only model,294,76.19,71.0,80.7
+held-out question,1.7B,replicate A,intact DNA,294,86.05,81.6,89.6
+held-out question,1.7B,replicate A,embedding shuffle,294,82.65,77.9,86.6
+held-out question,1.7B,replicate A,text-only model,294,80.61,75.7,84.7
+held-out question,1.7B,replicate B,intact DNA,294,86.39,82.0,89.8
+held-out question,1.7B,replicate B,embedding shuffle,294,88.44,84.3,91.6
+held-out question,1.7B,replicate B,text-only model,294,81.29,76.4,85.3
+held-out question,4B,main,intact DNA,294,88.78,84.7,91.9
+held-out question,4B,main,embedding shuffle,294,88.1,83.9,91.3
+held-out question,4B,main,text-only model,294,86.73,82.4,90.1
+held-out gene,1.7B,main,intact DNA,292,72.26,66.9,77.1
+held-out gene,1.7B,main,embedding shuffle,292,68.49,63.0,73.6
+held-out gene,1.7B,main,text-only model,292,71.23,65.8,76.1
+held-out gene,1.7B,replicate A,intact DNA,292,70.21,64.7,75.2
+held-out gene,1.7B,replicate A,embedding shuffle,292,73.29,67.9,78.0
+held-out gene,1.7B,replicate A,text-only model,292,68.15,62.6,73.2
+held-out gene,1.7B,replicate B,intact DNA,292,74.32,69.0,79.0
+held-out gene,1.7B,replicate B,embedding shuffle,292,72.26,66.9,77.1
+held-out gene,1.7B,replicate B,text-only model,292,71.92,66.5,76.8
+held-out gene,4B,main,intact DNA,292,83.9,79.3,87.7
+held-out gene,4B,main,embedding shuffle,292,83.22,78.5,87.1
+held-out gene,4B,main,text-only model,292,84.93,80.4,88.6

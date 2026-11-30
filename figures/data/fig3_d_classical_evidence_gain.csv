@@ -1,0 +1,2 @@
+comparison,n,diff,lo,hi
+XGBoost on NT: (NT + evidence) minus NT,9998,1.9492619933701576,1.3062629066185294,2.6316467580246536

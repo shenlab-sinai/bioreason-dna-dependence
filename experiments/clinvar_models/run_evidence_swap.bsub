@@ -1,0 +1,10 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=64000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 300
+#BSUB -o logs/ev_%J.out
+#BSUB -e logs/ev_%J.err
+bash ${BIOREASON_CODE}/experiments/clinvar_models/sh_evidence_swap.sh

@@ -1,0 +1,14 @@
+#!/bin/bash
+
+#BSUB -J sft_clinvar_json_evidence_gptoss_reasoning_delta_full_nt_1p7b
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 8
+#BSUB -R "rusage[mem=16000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 4320
+#BSUB -o logs/sft_clinvar_json_evidence_gptoss_reasoning_delta_full_nt_1p7b_%J.out
+#BSUB -e logs/sft_clinvar_json_evidence_gptoss_reasoning_delta_full_nt_1p7b_%J.err
+
+cd ${BIOREASON_CODE}
+bash jobs/sh_sft_clinvar_json_evidence_gptoss_reasoning_delta_full_nt_1p7b.sh

@@ -1,0 +1,11 @@
+#!/bin/bash
+# GPU mode=shared: Evo2 lives in this process on the GPU while vLLM's EngineCore subprocess holds its own context.
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=64000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=shared:gmem=40G"
+#BSUB -W 720
+#BSUB -o logs/released_checkpoints_%J.out
+#BSUB -e logs/released_checkpoints_%J.err
+bash ${BIOREASON_CODE}/experiments/released_checkpoints/sh_eval_released.sh

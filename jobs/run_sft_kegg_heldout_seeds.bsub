@@ -1,0 +1,13 @@
+#!/bin/bash
+#BSUB -J kvD_sft
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 8
+#BSUB -R "rusage[mem=16000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 720
+#BSUB -Q "99"
+#BSUB -o logs/kvD_sft_%J.out
+#BSUB -e logs/kvD_sft_%J.err
+cd ${BIOREASON_CODE}
+bash jobs/sh_sft_kegg_heldout_seeds.sh

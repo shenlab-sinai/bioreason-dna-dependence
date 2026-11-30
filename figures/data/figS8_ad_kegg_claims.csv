@@ -1,0 +1,77 @@
+claim,model,condition,pct,k,n,lo,hi
+position correct,"Released split, 1.7B",Intact DNA,4.3999999999999995,12,272,2.5414509145211284,7.551832014814426
+position in training traces,"Released split, 1.7B",Intact DNA,25.7,70,272,20.90305538662456,31.243369398344367
+SNV allele correct,"Released split, 1.7B",Intact DNA,8.5,14,165,5.121401037371825,13.737390572384484
+indel described as SNV,"Released split, 1.7B",Intact DNA,45.2,28,62,33.41971308243473,57.46748762370809
+position correct,"Released split, 1.7B",Embedding shuffle,6.6000000000000005,18,274,4.195475797462261,10.144162009549731
+position in training traces,"Released split, 1.7B",Embedding shuffle,25.900000000000002,71,274,21.08268877682109,31.4082027800091
+SNV allele correct,"Released split, 1.7B",Embedding shuffle,8.6,14,162,5.217549012294669,13.982389951150587
+indel described as SNV,"Released split, 1.7B",Embedding shuffle,43.5,27,62,31.94258881899315,55.90701212253062
+position correct,"Released split, 1.7B",Sequence shuffle,4.3,12,276,2.5043619453466235,7.444649538725817
+position in training traces,"Released split, 1.7B",Sequence shuffle,18.5,51,276,14.343067410352472,23.47886909055469
+SNV allele correct,"Released split, 1.7B",Sequence shuffle,11.600000000000001,20,172,7.654595306737194,17.277783644288075
+indel described as SNV,"Released split, 1.7B",Sequence shuffle,43.5,27,62,31.94258881899315,55.90701212253062
+position correct,"Released split, 1.7B",DNA swap,3.5999999999999996,10,276,1.9797413907645622,6.539889323213792
+position in training traces,"Released split, 1.7B",DNA swap,20.7,57,276,16.295076613622843,25.815002197566585
+SNV allele correct,"Released split, 1.7B",DNA swap,8.1,14,173,4.881523470232006,13.124129210268348
+indel described as SNV,"Released split, 1.7B",DNA swap,48.4,30,62,36.409859749976405,60.55254048540455
+position correct,"Released split, 1.7B",Text-only model,2.6,7,269,1.2661197582976045,5.2730106782751625
+position in training traces,"Released split, 1.7B",Text-only model,16.7,45,269,12.743716033129948,21.65041866548388
+SNV allele correct,"Released split, 1.7B",Text-only model,7.5,15,201,4.574352423426847,11.946453016114011
+indel described as SNV,"Released split, 1.7B",Text-only model,48.4,30,62,36.409859749976405,60.55254048540455
+position correct,"Released split, 4B",Intact DNA,12.5,33,263,9.07575453795071,17.09763664874823
+position in training traces,"Released split, 4B",Intact DNA,62.0,163,263,55.97769939604176,67.63182524983624
+SNV allele correct,"Released split, 4B",Intact DNA,8.799999999999999,17,193,5.572129120289536,13.652204562441428
+indel described as SNV,"Released split, 4B",Intact DNA,51.6,32,62,39.44745951459546,63.59014025002361
+position correct,"Released split, 4B",Embedding shuffle,10.0,27,269,6.99012841705179,14.209530578489954
+position in training traces,"Released split, 4B",Embedding shuffle,58.699999999999996,158,269,52.77018122003323,64.45593983675533
+SNV allele correct,"Released split, 4B",Embedding shuffle,5.800000000000001,11,191,3.2459174760122886,10.016895802880008
+indel described as SNV,"Released split, 4B",Embedding shuffle,56.49999999999999,35,62,44.09298787746938,68.05741118100686
+position correct,"Released split, 4B",Sequence shuffle,10.5,29,276,7.415923764974735,14.682824264897457
+position in training traces,"Released split, 4B",Sequence shuffle,59.4,164,276,53.53626297515321,65.04568703606994
+SNV allele correct,"Released split, 4B",Sequence shuffle,8.799999999999999,17,193,5.572129120289536,13.652204562441428
+indel described as SNV,"Released split, 4B",Sequence shuffle,58.099999999999994,36,62,45.66558464911882,69.52241417397647
+position correct,"Released split, 4B",DNA swap,9.0,24,268,6.091693885633922,12.978781638827346
+position in training traces,"Released split, 4B",DNA swap,60.099999999999994,161,268,54.10867915568105,65.75584048831482
+SNV allele correct,"Released split, 4B",DNA swap,9.2,17,185,5.816474427571051,14.222270827560024
+indel described as SNV,"Released split, 4B",DNA swap,54.800000000000004,34,62,42.5325123762919,66.58028691756526
+position correct,"Held-out-question split, 1.7B",Intact DNA,4.0,10,249,2.1958324447697506,7.233577979763944
+position in training traces,"Held-out-question split, 1.7B",Intact DNA,10.4,26,249,7.22584051849326,14.859722161127431
+SNV allele correct,"Held-out-question split, 1.7B",Intact DNA,8.7,13,149,5.1696664149147,14.354786635793424
+indel described as SNV,"Held-out-question split, 1.7B",Intact DNA,31.900000000000002,30,94,23.361158082800028,41.888746825864764
+position correct,"Held-out-question split, 1.7B",Embedding shuffle,2.4,6,251,1.1000592454526115,5.116142369008745
+position in training traces,"Held-out-question split, 1.7B",Embedding shuffle,8.799999999999999,22,251,5.859403291408227,12.91362488513362
+SNV allele correct,"Held-out-question split, 1.7B",Embedding shuffle,10.100000000000001,14,138,6.139728960793857,16.308897225392947
+indel described as SNV,"Held-out-question split, 1.7B",Embedding shuffle,41.5,39,94,32.05503452446153,51.59197955020425
+position correct,"Held-out-question split, 1.7B",Sequence shuffle,4.3999999999999995,11,248,2.49447848649934,7.766524207849021
+position in training traces,"Held-out-question split, 1.7B",Sequence shuffle,12.5,31,248,8.94760435784194,17.196406709188132
+SNV allele correct,"Held-out-question split, 1.7B",Sequence shuffle,12.4,17,137,7.89362297614859,18.97450178048968
+indel described as SNV,"Held-out-question split, 1.7B",Sequence shuffle,37.2,35,94,28.143186535879583,47.327334576119085
+position correct,"Held-out-question split, 1.7B",DNA swap,3.6999999999999997,9,242,1.9687055595492358,6.915662024618942
+position in training traces,"Held-out-question split, 1.7B",DNA swap,12.4,30,242,8.82318217266041,17.14536648947623
+SNV allele correct,"Held-out-question split, 1.7B",DNA swap,7.199999999999999,10,139,3.9544238361838104,12.736429833344104
+indel described as SNV,"Held-out-question split, 1.7B",DNA swap,38.3,36,94,29.11420308885405,48.4004412638114
+position correct,"Held-out-question split, 1.7B",Text-only model,2.0,5,250,0.857232432978252,4.595564341156539
+position in training traces,"Held-out-question split, 1.7B",Text-only model,13.600000000000001,34,250,9.898127035289194,18.40357718509636
+SNV allele correct,"Held-out-question split, 1.7B",Text-only model,8.6,12,139,5.007396063869435,14.483765045338215
+indel described as SNV,"Held-out-question split, 1.7B",Text-only model,40.400000000000006,38,94,31.07019003298408,50.53270080101492
+position correct,"Held-out-gene split, 1.7B",Intact DNA,0.0,0,253,0.0,1.4956537383130972
+position in training traces,"Held-out-gene split, 1.7B",Intact DNA,0.8,2,253,0.21705577319800287,2.8359789336793138
+SNV allele correct,"Held-out-gene split, 1.7B",Intact DNA,7.7,15,196,4.692438687809018,12.241714550832777
+indel described as SNV,"Held-out-gene split, 1.7B",Intact DNA,53.7,36,67,41.916457514953386,65.14155636414831
+position correct,"Held-out-gene split, 1.7B",Embedding shuffle,0.0,0,253,0.0,1.4956537383130972
+position in training traces,"Held-out-gene split, 1.7B",Embedding shuffle,1.2,3,253,0.4040732965569761,3.427651894602451
+SNV allele correct,"Held-out-gene split, 1.7B",Embedding shuffle,4.1000000000000005,8,197,2.071852435432079,7.8073124500525255
+indel described as SNV,"Held-out-gene split, 1.7B",Embedding shuffle,53.7,36,67,41.916457514953386,65.14155636414831
+position correct,"Held-out-gene split, 1.7B",Sequence shuffle,0.0,0,260,0.0,1.455972422826959
+position in training traces,"Held-out-gene split, 1.7B",Sequence shuffle,0.4,1,260,0.06792635366371959,2.146077050526109
+SNV allele correct,"Held-out-gene split, 1.7B",Sequence shuffle,9.6,20,209,6.2802609275932735,14.317915344890771
+indel described as SNV,"Held-out-gene split, 1.7B",Sequence shuffle,53.7,36,67,41.916457514953386,65.14155636414831
+position correct,"Held-out-gene split, 1.7B",DNA swap,0.0,0,259,0.0,1.4615117788669985
+position in training traces,"Held-out-gene split, 1.7B",DNA swap,2.3,6,259,1.0659446582263772,4.961056922391957
+SNV allele correct,"Held-out-gene split, 1.7B",DNA swap,5.5,12,217,3.191326720318048,9.415662484666786
+indel described as SNV,"Held-out-gene split, 1.7B",DNA swap,53.7,36,67,41.916457514953386,65.14155636414831
+position correct,"Held-out-gene split, 1.7B",Text-only model,0.0,0,262,0.0,1.4450187331432358
+position in training traces,"Held-out-gene split, 1.7B",Text-only model,1.5,4,262,0.595270526473159,3.859060611764939
+SNV allele correct,"Held-out-gene split, 1.7B",Text-only model,3.9,8,207,1.971105324785778,7.439500628413759
+indel described as SNV,"Held-out-gene split, 1.7B",Text-only model,55.2,37,67,43.357612709803185,66.52360672093923

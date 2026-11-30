@@ -1,0 +1,27 @@
+tag	split	model	cond	outdir	partner_csv
+A_rel_dna_1p7b_none	released	1.7B DNA-LLM ep4 retrain	none	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_1p7b_none	
+A_rel_dna_1p7b_embshuf	released	1.7B DNA-LLM ep4 retrain	shuffle	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_1p7b_embshuf	
+A_rel_dna_1p7b_nucshuf	released	1.7B DNA-LLM ep4 retrain	nucshuf	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_1p7b_nucshuf	
+A_rel_dna_1p7b_swap	released	1.7B DNA-LLM ep4 retrain	swap	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_1p7b_swap	$BIOREASON_DATA/kegg_data/perturbations/data/manifest.csv
+A_rel_dna_1p7b_genemask	released	1.7B DNA-LLM ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_1p7b_genemask	
+A_rel_dna_4b_none	released	4B DNA-LLM ep4 retrain	none	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_4b_none	
+A_rel_dna_4b_embshuf	released	4B DNA-LLM ep4 retrain	shuffle	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_4b_embshuf	
+A_rel_dna_4b_nucshuf	released	4B DNA-LLM ep4 retrain	nucshuf	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_4b_nucshuf	
+A_rel_dna_4b_swap	released	4B DNA-LLM ep4 retrain	swap	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_4b_swap	$BIOREASON_DATA/kegg_data/perturbations/data/manifest.csv
+A_rel_dna_4b_genemask	released	4B DNA-LLM ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_rel_dna_4b_genemask	
+A_q_dna_1p7b_none	question	1.7B DNA-LLM ep4 retrain	none	$BIOREASON_WORK/outputs/eval_kegg_q_dna_1p7b_none	
+A_q_dna_1p7b_embshuf	question	1.7B DNA-LLM ep4 retrain	shuffle	$BIOREASON_WORK/outputs/eval_kegg_q_dna_1p7b_embshuf	
+A_q_dna_1p7b_nucshuf	question	1.7B DNA-LLM ep4 retrain	nucshuf	$BIOREASON_WORK/outputs/eval_kegg_q_dna_1p7b_nucshuf	
+A_q_dna_1p7b_swap	question	1.7B DNA-LLM ep4 retrain	swap	$BIOREASON_WORK/outputs/eval_kegg_q_dna_1p7b_swap	$BIOREASON_DATA/kegg_data/perturbations/heldout_question/manifest.csv
+A_q_dna_1p7b_genemask	question	1.7B DNA-LLM ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_q_dna_1p7b_genemask	
+A_g_dna_1p7b_none	gene	1.7B DNA-LLM ep4 retrain	none	$BIOREASON_WORK/outputs/eval_kegg_g_dna_1p7b_none	
+A_g_dna_1p7b_embshuf	gene	1.7B DNA-LLM ep4 retrain	shuffle	$BIOREASON_WORK/outputs/eval_kegg_g_dna_1p7b_embshuf	
+A_g_dna_1p7b_nucshuf	gene	1.7B DNA-LLM ep4 retrain	nucshuf	$BIOREASON_WORK/outputs/eval_kegg_g_dna_1p7b_nucshuf	
+A_g_dna_1p7b_swap	gene	1.7B DNA-LLM ep4 retrain	swap	$BIOREASON_WORK/outputs/eval_kegg_g_dna_1p7b_swap	$BIOREASON_DATA/kegg_data/perturbations/heldout_gene/manifest.csv
+A_g_dna_1p7b_genemask	gene	1.7B DNA-LLM ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_g_dna_1p7b_genemask	
+A_rel_txt_1p7b_none	released	1.7B text-only ep4 retrain	textonly	$BIOREASON_WORK/outputs/eval_kegg_rel_txt_1p7b_none	
+A_rel_txt_1p7b_genemask	released	1.7B text-only ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_rel_txt_1p7b_genemask	
+A_q_txt_1p7b_none	question	1.7B text-only ep4 retrain	textonly	$BIOREASON_WORK/outputs/eval_kegg_q_txt_1p7b_none	
+A_q_txt_1p7b_genemask	question	1.7B text-only ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_q_txt_1p7b_genemask	
+A_g_txt_1p7b_none	gene	1.7B text-only ep4 retrain	textonly	$BIOREASON_WORK/outputs/eval_kegg_g_txt_1p7b_none	
+A_g_txt_1p7b_genemask	gene	1.7B text-only ep4 retrain	genemask	$BIOREASON_WORK/outputs/eval_kegg_g_txt_1p7b_genemask	

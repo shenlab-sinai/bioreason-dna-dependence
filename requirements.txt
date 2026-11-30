@@ -1,0 +1,25 @@
+# Verified against BioReason/venv (the venv activated by all training/eval scripts).
+# Python 3.12.5 via: module load python/3.12.5
+# CUDA 13.0 via:    module load cuda/13.0.0
+#
+# Install torch first (cu130 builds require the nightly index):
+#   pip install torch==2.11.0 torchvision==0.26.0 \
+#       --index-url https://download.pytorch.org/whl/cu130
+#
+# Then install the rest:
+#   pip install -r requirements.txt
+
+torch==2.11.0
+torchvision==0.26.0
+transformers==4.56.2
+accelerate==1.13.0
+peft==0.13.2
+trl==1.5.1
+vllm==0.22.1
+deepspeed==0.19.1
+datasets==5.0.0
+wandb==0.27.2
+pytorch_lightning==2.6.5
+flashinfer-python==0.6.11.post2
+triton==3.6.0
+scikit-learn

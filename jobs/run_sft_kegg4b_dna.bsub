@@ -1,0 +1,14 @@
+#!/bin/bash
+
+#BSUB -J "sft_kegg4b_dna[1-3]"
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 8
+#BSUB -R "rusage[mem=16000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=75G"
+#BSUB -W 480
+#BSUB -o logs/sft_kegg4b_dna_%J_%I.out
+#BSUB -e logs/sft_kegg4b_dna_%J_%I.err
+
+cd ${BIOREASON_CODE}
+bash jobs/sh_sft_kegg4b_dna.sh

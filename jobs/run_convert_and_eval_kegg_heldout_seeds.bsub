@@ -1,0 +1,12 @@
+#!/bin/bash
+#BSUB -J kvD_eval
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=32000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 720
+#BSUB -o logs/kvD_eval_%J.out
+#BSUB -e logs/kvD_eval_%J.err
+cd ${BIOREASON_CODE}
+bash jobs/sh_convert_and_eval_kegg_heldout_seeds.sh

@@ -1,0 +1,32 @@
+#!/bin/bash
+
+#BSUB -J fetch_local_motif_features_gene_holdout
+#BSUB -P <project>
+#BSUB -q premium
+#BSUB -n 8
+#BSUB -R "rusage[mem=32000]"
+#BSUB -W 480
+#BSUB -o logs/fetch_local_motif_features_gene_holdout_%J.out
+#BSUB -e logs/fetch_local_motif_features_gene_holdout_%J.err
+
+set -eo pipefail
+
+module load python/3.12.5
+unset PYTHONPATH
+
+cd ${BIOREASON_CODE}
+source venv/bin/activate
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="${BIOREASON_CODE}:${BIOREASON_CODE}/venv/lib/python3.12/site-packages"
+
+cd ${BIOREASON_CODE}/clinvar
+
+python3 fetch_local_motif_features.py \
+    --input ${BIOREASON_WORK}/outputs/clinvar_labels/clinvar_full_labeled_universe.tsv \
+    --dna_sequences ${BIOREASON_WORK}/outputs/clinvar_labels/dna_sequences.tsv \
+    --dna_sequences_conflict ${BIOREASON_WORK}/outputs/clinvar_labels/dna_sequences_conflict.tsv \
+    --output ${BIOREASON_WORK}/outputs/clinvar_labels/local_motif_features_gene_holdout.tsv \
+    --jaspar_pfm ${BIOREASON_WORK}/cache/jaspar/JASPAR2024_CORE_vertebrates_non-redundant_pfms_jaspar.txt \
+    --variation_ids_file ${BIOREASON_WORK}/outputs/clinvar_labels/gene_holdout_variation_ids.txt
+
+echo "Done: local_motif_features_gene_holdout.tsv"

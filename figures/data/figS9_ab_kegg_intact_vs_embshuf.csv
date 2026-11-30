@@ -1,0 +1,9 @@
+split,model_size,run,n,W,L,mcnemar_p
+held-out question,1.7B,main,294,14,14,1.0
+held-out question,1.7B,replicate A,294,18,8,0.07551869750022888
+held-out question,1.7B,replicate B,294,7,13,0.26317596435546875
+held-out question,4B,main,294,5,3,0.7265625
+held-out gene,1.7B,main,292,27,16,0.12628947438543037
+held-out gene,1.7B,replicate A,292,21,30,0.2624375357110438
+held-out gene,1.7B,replicate B,292,27,21,0.470879013621712
+held-out gene,4B,main,292,7,5,0.7744140625

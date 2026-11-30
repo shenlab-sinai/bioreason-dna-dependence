@@ -1,0 +1,10 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpuexpress
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 720
+#BSUB -o logs/kegg_eval_%J.out
+#BSUB -e logs/kegg_eval_%J.err
+bash ${BIOREASON_CODE}/jobs/sh_eval_kegg.sh

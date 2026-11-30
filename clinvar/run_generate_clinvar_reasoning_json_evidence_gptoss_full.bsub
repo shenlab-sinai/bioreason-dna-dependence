@@ -1,0 +1,39 @@
+#!/bin/bash
+
+#BSUB -J "gptoss_full[1-32]"
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=75G"
+#BSUB -W 360
+#BSUB -o logs/gptoss_full_%J_%I.out
+#BSUB -e logs/gptoss_full_%J_%I.err
+
+set -eo pipefail
+module load python/3.12.5
+module load cuda/13.0.0
+unset PYTHONPATH   # must come AFTER module load (it re-sets PYTHONPATH)
+export PYTHONNOUSERSITE=1
+export CC=/usr/bin/gcc CXX=/usr/bin/g++
+export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v "gcc/14" | tr '\n' ':')
+export CUDA_HOME=$(dirname "$(dirname "$(which nvcc)")")
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$(python3 -c "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"):$LD_LIBRARY_PATH
+
+B=${BIOREASON_WORK}
+source $B/venv_teacher/bin/activate
+export HF_HOME=$B/cache HUGGINGFACE_HUB_CACHE=$B/cache/hub HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export VLLM_HOST_IP=$(hostname -I | awk '{print $1}')
+export GPTOSS_REASONING_EFFORT=high
+
+cd ${BIOREASON_CODE}/clinvar
+S=$(printf "%02d" $((LSB_JOBINDEX-1)))
+# Array job: one shard per index. Generator resumes by variation_id, so a walltime kill
+# is safe to resubmit as-is (bsub -J "gptoss_full[N]" for just the dead shard).
+python3 generate_clinvar_reasoning_json_evidence_gptoss.py \
+    --model openai/gpt-oss-120b --cache_dir $B/cache/hub \
+    --input_parquet $B/outputs/clinvar_labels/gptoss_full_shards/shard_${S}.parquet \
+    --output_file $B/outputs/clinvar_labels/gptoss_full_shards/reasoning_shard_${S}.jsonl \
+    --chunk_size 400 --max_new_tokens 8000 --max_model_len 14336 \
+    --gpu_memory_utilization 0.90 --temperature 1.0 --top_p 1.0
+echo "=== done shard ${S} ==="

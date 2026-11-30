@@ -1,0 +1,23 @@
+#!/bin/bash
+#BSUB -J "probe_nt_clinvar"
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=16000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=24G"
+#BSUB -W 480
+#BSUB -o logs/probe_nt_clinvar_%J.out
+#BSUB -e logs/probe_nt_clinvar_%J.err
+
+set -eo pipefail
+module load python/3.12.5
+module load cuda/13.0.0
+source ${BIOREASON_WORK}/venv_train/bin/activate
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="${BIOREASON_WORK}/venv_train/lib/python3.12/site-packages"
+export HF_HOME=${BIOREASON_WORK}/cache HUGGINGFACE_HUB_CACHE=${BIOREASON_WORK}/cache
+export HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export TRITON_CACHE_DIR=${BIOREASON_WORK}/cache/jobs/probe_$LSB_JOBID
+mkdir -p "$TRITON_CACHE_DIR"
+cd ${BIOREASON_CODE}
+python probe/extract_nt_clinvar.py --out ${BIOREASON_DATA}/probe_out/clinvar

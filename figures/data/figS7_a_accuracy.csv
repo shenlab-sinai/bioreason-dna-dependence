@@ -1,0 +1,8 @@
+subset,model,training,k,n,accuracy,W_vs_sft,L_vs_sft,mcnemar_p_vs_sft
+subset 1,4B reasoning model,SFT,801,1000,80.10000000000001,,,
+subset 1,4B reasoning model,GRPO,833,1000,83.3,59,27,0.0007317100653124087
+subset 1,4B reasoning model,GRPO + perception,817,1000,81.69999999999999,58,42,0.13321061920721358
+subset 2,4B reasoning model,SFT,792,1000,79.2,,,
+subset 2,4B reasoning model,GRPO,832,1000,83.2,68,28,5.459154357711447e-05
+subset 2,4B reasoning model,GRPO + perception,816,1000,81.6,73,49,0.0368774694497364
+subset 1,"DNA+evidence model, no reasoning",none,862,1000,86.2,,,

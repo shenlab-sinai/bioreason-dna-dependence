@@ -1,0 +1,5 @@
+# Plotting only (versions used for the paper figures; nearby versions also work)
+matplotlib>=3.8
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11

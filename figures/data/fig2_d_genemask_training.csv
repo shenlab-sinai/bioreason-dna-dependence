@@ -1,0 +1,10 @@
+model,condition,n,accuracy_intact,lo,hi,accuracy_perturbed,W,L
+gene name in prompt,sequence shuffle,290,92.76,,,93.1,13,14
+gene name in prompt,DNA swap,290,92.76,,,91.72,13,10
+"gene name masked, two-part DNA input",intact,290,73.79310344827587,68.44419694077868,78.51988166483741,,,
+"gene name masked, two-part DNA input",sequence shuffle,290,73.79310344827587,,,64.48275862068965,51,24
+"gene name masked, two-part DNA input",DNA swap,290,73.79310344827587,,,60.3448275862069,60,21
+"gene name masked, three-part DNA input",intact,290,73.10344827586206,67.72230967290194,77.88049129197164,,,
+"gene name masked, three-part DNA input",sequence shuffle,290,73.10344827586206,,,65.51724137931035,42,20
+"gene name masked, three-part DNA input",DNA swap,290,73.10344827586206,,,60.3448275862069,58,21
+"gene name masked, text-only LLM",intact,290,73.10344827586206,67.72230967290194,77.88049129197164,,,

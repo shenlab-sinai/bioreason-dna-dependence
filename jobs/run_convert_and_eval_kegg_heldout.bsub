@@ -1,0 +1,15 @@
+#!/bin/bash
+# Convert + eval for KEGG held-out runs. See jobs/sh_convert_and_eval_kegg_heldout.sh.
+# Submit (chained): bsub -w "done(<sft jobid>)" -env "all, SPLIT=gene, MT=dna-llm" < jobs/run_convert_and_eval_kegg_heldout.bsub
+#BSUB -J eval_kegg_heldout
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=32000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=20G"
+#BSUB -W 720
+#BSUB -o logs/eval_kegg_heldout_%J.out
+#BSUB -e logs/eval_kegg_heldout_%J.err
+
+cd ${BIOREASON_CODE}
+bash jobs/sh_convert_and_eval_kegg_heldout.sh

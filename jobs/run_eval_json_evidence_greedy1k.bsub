@@ -1,0 +1,12 @@
+#!/bin/bash
+#   bsub -J greedy1k_<name>_${MODE} -env "all, RUN=sft_..., TEXT_MODEL=Qwen/Qwen3-4B, MODE=none" < jobs/run_eval_json_evidence_greedy1k.bsub
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 1440
+#BSUB -o logs/eval_json_evidence_greedy1k_%J.out
+#BSUB -e logs/eval_json_evidence_greedy1k_%J.err
+cd ${BIOREASON_CODE}
+bash jobs/sh_eval_json_evidence_greedy1k.sh

@@ -1,0 +1,14 @@
+# Per-analysis scripts
+
+Builders, launchers and analysis scripts of the individual analyses. Outputs go to `$BIOREASON_ANALYSIS/<folder>` (see the
+main README). The model code they
+call is at the repository root (`train_dna_qwen.py`, `eval_kegg_dna_vllm.py`, `clinvar/eval_clinvar_independent_vllm.py`,
+`probe/`) and in `jobs/`.
+
+| Folder | Paper section | Contents |
+|---|---|---|
+| `kegg/` | KEGG DNA tests (Fig. 2, 5, S8, S9) | Evaluation submission for the main models (`submit_main_evals.sh`, `models_main.tsv`) and the replicates and 4B models (`submit_replicate_evals.sh`, `models_replicates.tsv`); swap scoring (`score_perturbations.py`); summary tables and paired statistics (`summarize_kegg.py`); exact-match answer review (`exact_match_answers.py`); text and NT XGBoost baselines (`fit_kegg_xgb.py`); trace swap and truncation runs (`sh_trace_interventions.sh`) and their analysis (`summarize_traces.py`); trace claim audit (`kegg_trace_claim_audit.py`); gene-masked training analysis (`summarize_gene_masked_training.py`) |
+| `released_checkpoints/` | Released BioReason (Evo 2) checkpoints | Compatibility layer and evaluation of the released SFT and RL checkpoints, and their statistics |
+| `clinvar_models/` | ClinVar DNA-only and DNA+evidence models, reasoning models, GRPO (Fig. 3, 5, S7) | Evaluation submissions (`submit_perturbation_evals.sh`, `sh_eval_models.sh`), replicate retraining (`sh_sft_replicate.sh`, `sh_eval_replicate.sh`), mismatched-evidence data (`build_mismatched_evidence_data.py`), evidence swap (`build_evidence_swap.py`, `sh_evidence_swap.sh`), first-token class scores (`score_class_probabilities.py`), summary statistics (`summarize_clinvar_models.py`, `summarize_perturbations.py`, `main_model_stats.py`, `replicate_a_stats.py`, `clinvar_model_comparisons.py`, `evidence_follow_rate.py`, `confidence_stats.py`), classical model selection on validation (`select_classical_model.py`), ClinVar trace claim audit (`trace_claim_audit.py`), per-example loader (`eval_loader.py`), gene-level bootstrap (`gene_bootstrap.py`), teacher prompt (`print_teacher_prompt.py`) |
+| `hint_reliability/` | Hint reliability (Fig. 4) | Data construction for each hint model (`build_hint_data.py`, `build_hint_data_extra.py` for r = 0.98 and 0.99), training and evaluation launchers, XGBoost reference (`xgboost_hint_reference*.py`), analysis (`summarize_hint_models*.py`) |
+| `statistics/` | Statistics and supplementary tables | KEGG equivalence tests (`kegg_equivalence_tests.py`), ClinVar truncation (`clinvar_truncation.py`, `clinvar_truncation_curve.py`), hint-model reanalyses (`hint_*.py`; `hint_xgboost_missing_hint.py` = XGBoost reference of Fig. 4), ClinVar complementarity and consequence analyses (`clinvar_classical_complementarity.py`, `clinvar_consequence.py`), exact-match and gene-level checks (`exact_match_and_gene_level_checks.py`), DNA follow rates (`follow_rates.py`, Fig. S10), shared helpers (`common.py`) |

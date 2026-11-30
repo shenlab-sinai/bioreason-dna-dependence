@@ -1,0 +1,13 @@
+#!/bin/bash
+# bsub -env "all, RUN=...,TEXT_MODEL=Qwen/Qwen3-4B" < jobs/run_convert_latest_ckpt.bsub
+#BSUB -J convert_latest_ckpt
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=30G"
+#BSUB -W 240
+#BSUB -o logs/convert_latest_ckpt_%J.out
+#BSUB -e logs/convert_latest_ckpt_%J.err
+cd ${BIOREASON_CODE}
+bash jobs/sh_convert_latest_ckpt.sh

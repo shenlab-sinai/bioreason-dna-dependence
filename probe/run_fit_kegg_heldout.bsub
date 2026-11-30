@@ -1,0 +1,14 @@
+#!/bin/bash
+#BSUB -J "probe_fit_kegg_heldout"
+#BSUB -P <project>
+#BSUB -q premium
+#BSUB -n 8
+#BSUB -R "rusage[mem=4000] span[hosts=1]"
+#BSUB -W 3:00
+#BSUB -o logs/probe_fit_kegg_heldout_%J.out
+#BSUB -e logs/probe_fit_kegg_heldout_%J.err
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+module load python/3.12.5 2>/dev/null
+D=${BIOREASON_DATA}
+cd $D/BioReason
+python probe/fit_kegg.py --emb $D/probe_out --out $D/probe_out --heldout $HELDOUT

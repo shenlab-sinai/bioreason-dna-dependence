@@ -1,0 +1,7 @@
+model,run,n,macro_f1
+DNA-only,main,9998,85.85173406171248
+DNA-only,replicate A,9998,87.70536584028497
+DNA-only,replicate B,9998,87.69675178495815
+DNA+evidence,main,9998,85.45172065012791
+DNA+evidence,replicate A,9998,86.94391258601138
+DNA+evidence,replicate B,9998,88.56744626323886

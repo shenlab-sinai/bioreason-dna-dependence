@@ -1,0 +1,15 @@
+#!/bin/bash
+# KEGG held-out-split SFT. See jobs/sh_sft_kegg_heldout.sh.
+# Submit: bsub -J sft_kegg_heldout_question_dna -env "all, SPLIT=question, MT=dna-llm" < jobs/run_sft_kegg_heldout.bsub
+#BSUB -J sft_kegg_heldout
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 8
+#BSUB -R "rusage[mem=16000]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 720
+#BSUB -o logs/sft_kegg_heldout_%J.out
+#BSUB -e logs/sft_kegg_heldout_%J.err
+
+cd ${BIOREASON_CODE}
+bash jobs/sh_sft_kegg_heldout.sh

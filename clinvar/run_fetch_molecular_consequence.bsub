@@ -1,0 +1,36 @@
+#!/bin/bash
+# Annotate ClinVar variants with molecular consequence from ClinVar GRCh38 VCF.
+# Queries NCBI FTP via bcftools (parallel, one worker per chromosome).
+# Expected runtime: ~30-60 min with 8 workers.
+#
+# Submit with: bsub < clinvar/run_fetch_molecular_consequence.bsub
+
+#BSUB -J fetch_mc
+#BSUB -P <project>
+#BSUB -q express
+#BSUB -n 8
+#BSUB -R "rusage[mem=32000]"
+#BSUB -W 120
+#BSUB -w "done(253162813)"
+#BSUB -o logs/fetch_mc_%J.out
+#BSUB -e logs/fetch_mc_%J.err
+
+set -euo pipefail
+
+module load python/3.12.5
+module load bcftools/1.22
+module load proxies   # HTTPS for NCBI FTP
+
+BASE=${BIOREASON_WORK}
+CODE=$BASE/BioReason/clinvar
+OUT=$BASE/outputs/clinvar_labels
+
+echo "=== fetch_molecular_consequence.py ==="
+python "$CODE/fetch_molecular_consequence.py" \
+    --input   "$OUT/clinvar_parsed.tsv" \
+    --output  "$OUT/molecular_consequence.tsv" \
+    --workers 8
+
+echo "=== done ==="
+wc -l "$OUT/molecular_consequence.tsv"
+head -3 "$OUT/molecular_consequence.tsv"

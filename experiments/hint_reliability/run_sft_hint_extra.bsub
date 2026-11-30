@@ -1,0 +1,13 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 8
+#BSUB -R "rusage[mem=64000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 1440
+#BSUB -o logs/hint_sft_%J.out
+#BSUB -e logs/hint_sft_%J.err
+unset PYTHONPATH
+DD2=${BIOREASON_DATA}/hint_data_extra
+export TRAIN=${TRAIN:-$DD2/train_${ARM}.parquet} VAL=${VAL:-$DD2/val_${ARM}.parquet}
+bash ${BIOREASON_CODE}/experiments/hint_reliability/sh_sft_hint.sh

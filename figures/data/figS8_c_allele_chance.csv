@@ -1,0 +1,5 @@
+model,snv_allele_chance_pct
+"Released split, 1.7B",10.100000000000001
+"Released split, 4B",9.0
+"Held-out-question split, 1.7B",8.6
+"Held-out-gene split, 1.7B",7.6

@@ -1,0 +1,13 @@
+#!/bin/bash
+# GRPO checkpoint / SFT-baseline greedy eval; see jobs/sh_eval_grpo_json_evidence.sh.
+#   bsub -J evgrpo_<tag> -env "all, CKPT=<.../checkpoint-N | sft>, TAG=<tag>, MODE=none, SUBSET=val_1k" < jobs/run_eval_grpo_json_evidence.bsub
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 1440
+#BSUB -o logs/eval_grpo_json_evidence_%J.out
+#BSUB -e logs/eval_grpo_json_evidence_%J.err
+cd ${BIOREASON_CODE}
+bash jobs/sh_eval_grpo_json_evidence.sh

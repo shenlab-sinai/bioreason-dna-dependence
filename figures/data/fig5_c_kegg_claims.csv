@@ -1,0 +1,7 @@
+model,claim,pct,k,n,lo,hi
+"Released split, 1.7B",pos_matches_true|claimed,4.3999999999999995,12,272,2.5414509145211284,7.551832014814426
+"Released split, 4B",pos_matches_true|claimed,12.5,33,263,9.07575453795071,17.09763664874823
+"Held-out-gene split, 1.7B",pos_matches_true|claimed,0.0,0,253,0.0,1.4956537383130972
+"Released split, 1.7B",pos_seen_in_train|claimed,25.7,70,272,20.90305538662456,31.243369398344367
+"Released split, 4B",pos_seen_in_train|claimed,62.0,163,263,55.97769939604176,67.63182524983624
+"Held-out-gene split, 1.7B",pos_seen_in_train|claimed,0.8,2,253,0.21705577319800287,2.8359789336793138

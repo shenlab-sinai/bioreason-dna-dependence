@@ -1,0 +1,9 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=64000] span[hosts=1]"
+#BSUB -W 720
+#BSUB -o logs/kegg_trace_%J.out
+#BSUB -e logs/kegg_trace_%J.err
+bash ${BIOREASON_CODE}/experiments/kegg/sh_trace_interventions.sh

@@ -1,0 +1,11 @@
+label,cond,k,n,pct
+"ClinVar, 1.7B",full,836,836,100.0
+"ClinVar, 1.7B",stripped,820,836,98.08612440191388
+"ClinVar, 4B",full,801,801,100.0
+"ClinVar, 4B",stripped,799,801,99.75031210986268
+"KEGG released split, 1.7B",full,238,264,90.15151515151516
+"KEGG released split, 1.7B",stripped,109,264,41.28787878787879
+"KEGG released split, 4B",full,247,272,90.80882352941177
+"KEGG released split, 4B",stripped,178,272,65.44117647058823
+"KEGG held-out-gene split, 1.7B",full,212,214,99.06542056074767
+"KEGG held-out-gene split, 1.7B",stripped,118,214,55.14018691588785

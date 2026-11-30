@@ -1,0 +1,10 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpu
+#BSUB -n 4
+#BSUB -R "rusage[mem=48000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 600
+#BSUB -o logs/kegg_trace_%J.out
+#BSUB -e logs/kegg_trace_%J.err
+bash ${BIOREASON_CODE}/jobs/sh_kegg_trace_interventions.sh

@@ -1,0 +1,38 @@
+#!/bin/bash
+#BSUB -J clinvar_parse
+#BSUB -P <project>
+#BSUB -q express
+#BSUB -n 4
+#BSUB -R "rusage[mem=8000]"
+#BSUB -W 60
+#BSUB -o logs/clinvar_parse_%J.out
+#BSUB -e logs/clinvar_parse_%J.err
+
+set -euo pipefail
+
+module load python/3.12.5
+module load proxies   # needed to reach NCBI FTP
+
+BASE=${BIOREASON_WORK}
+CODE=$BASE/BioReason/clinvar
+CACHE=$BASE/cache
+OUT=$BASE/outputs/clinvar_labels
+
+mkdir -p "$OUT" "$CACHE"
+
+echo "=== parse_clinvar.py ==="
+python "$CODE/parse_clinvar.py" \
+    --cache_dir "$CACHE" \
+    --output "$OUT/clinvar_parsed.tsv" \
+    --conflict_output "$OUT/clinvar_conflict.tsv" \
+    --min_stars 1
+
+echo "=== make_splits.py ==="
+python "$CODE/make_splits.py" \
+    --input "$OUT/clinvar_parsed.tsv" \
+    --output_dir "$OUT/splits" \
+    --train 0.7 --val 0.1 \
+    --seed 42
+
+echo "=== done ==="
+ls -lh "$OUT/"
