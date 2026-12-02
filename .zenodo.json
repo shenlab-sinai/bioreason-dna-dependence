@@ -1,0 +1,33 @@
+{
+  "title": "Code, data splits and figure data for \"Training text shapes DNA dependence in BioReason-style models\"",
+  "upload_type": "software",
+  "description": "Training and evaluation code, KEGG and ClinVar split assignments (including the 1,000-variant ClinVar evaluation subsets and the fixed test-time perturbations), and plotting scripts with the data files they read, for the manuscript \"Training text shapes DNA dependence in BioReason-style models\" by Adarsh Ramamurthy and Li Shen. The models follow the BioReason design: a frozen Nucleotide Transformer v2 encoder, a trained linear projection and Qwen3 fine-tuned with LoRA.",
+  "creators": [
+    {
+      "name": "Ramamurthy, Adarsh",
+      "affiliation": "Department of Bioengineering, University of Pennsylvania"
+    },
+    {
+      "name": "Shen, Li",
+      "affiliation": "Department of Artificial Intelligence and Human Health and Department of Neuroscience, Icahn School of Medicine at Mount Sinai"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "DNA language models",
+    "multimodal large language models",
+    "variant effect prediction",
+    "shortcut learning",
+    "chain-of-thought faithfulness",
+    "ClinVar",
+    "KEGG",
+    "BioReason"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/shenlab-sinai/bioreason-dna-dependence",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
