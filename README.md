@@ -16,10 +16,24 @@ pip install -r figures/requirements.txt
 python figures/fig3.py          # writes figures/output/fig3.pdf and fig3.png
 ```
 
-Every figure works the same way: `fig1.py` to `fig5.py` make Figs. 1 to 5, and the supplementary figures are made by
-`figS7.py` (Fig. S1), `figS8.py` (Fig. S2), `figS9.py` (Fig. S3) and `figS10.py` (Fig. S4). The paper figures use
-Nimbus Sans; if it is not installed, matplotlib falls back to another sans-serif font and the layout shifts slightly.
-Fig. 1 is a schematic and reads no data.
+Every figure works the same way. The script names follow an earlier version of the manuscript, so the mapping to the
+figure numbers in the published paper is:
+
+| Script | Paper figure |
+| --- | --- |
+| `fig1.py` | Fig. S1 (schematic; reads no data) |
+| `fig2.py` | Fig. 1, and panel d is Fig. S2 |
+| `fig3.py` | Fig. 2, and panels a, e and f are Fig. S3 |
+| `fig4.py` | Fig. 3 |
+| `fig5.py` | Fig. S4 |
+| `figS7.py` | Fig. S5 |
+| `figS8.py` | Fig. S6 |
+| `figS9.py` | Fig. S7 |
+| `figS10.py` | Fig. S8 |
+
+Figs. S2 and S3 are drawn as panels of `fig2.py` and `fig3.py` here; the paper presents them as separate figures from
+the same data. The paper figures use Nimbus Sans; if it is not installed, matplotlib falls back to another sans-serif
+font and the layout shifts slightly.
 
 ## Layout
 
@@ -72,7 +86,7 @@ names, labels and paths made descriptive for this release. Models selected by lo
 With the environment variables set, `python splits/build_split_tables.py` rewrites `splits/`, and
 `python figures/export/export_figN.py` rewrites `figures/data/figN_*.csv` from the per-example evaluation outputs and the
 analysis tables. Both reproduce the files in this repository exactly, and every figure rendered from `figures/data/`
-matches the figure in the paper.
+matches the corresponding paper figure in the table above.
 
 ## License
 
