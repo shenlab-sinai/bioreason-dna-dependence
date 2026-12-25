@@ -1,4 +1,4 @@
-"""Write the plotted values of Fig. 5 (reasoning traces) to figures/data/fig5_*.csv. Needs the evaluation outputs ($BIOREASON_DATA, $BIOREASON_ANALYSIS)."""
+"""Write the plotted values of Fig. S4 (reasoning traces) to figures/data/figS4_*.csv. Needs the evaluation outputs ($BIOREASON_DATA, $BIOREASON_ANALYSIS)."""
 import pandas as pd
 
 import paths
@@ -51,17 +51,17 @@ trace_results = pd.read_csv(f"{paths.KEGG_TRACE_DIR}/trace_results.csv")
 # a: trace swap
 trace_swap = pd.DataFrame(clinvar_trace_swap_rows() + kegg_trace_swap_rows(trace_results), columns=["label", "cond", "k", "n"])
 trace_swap["pct"] = 100 * trace_swap.k / trace_swap.n
-paths.write(trace_swap, "fig5_a_trace_swap.csv")
+paths.write(trace_swap, "figS4_a_trace_swap.csv")
 
 # b: trace truncation. ClinVar from the per-example reanalysis; KEGG from trace_results.csv
 clinvar_truncation = pd.read_csv(paths.find_reanalysis("clinvar_truncation_curve.csv"))
 paths.write(clinvar_truncation[["model", "trace_kept_pct", "n", "accuracy", "acc_lo", "acc_hi", "macro_f1", "f1_lo", "f1_hi"]],
-            "fig5_b_clinvar_truncation.csv")
+            "figS4_b_clinvar_truncation.csv")
 kegg_truncation = trace_results[trace_results.run.isin([run for run, _ in KEGG_MODELS])
                                 & trace_results.cond.str.startswith("trunc_")].copy()
 kegg_truncation.insert(0, "model", kegg_truncation.run.map(dict(KEGG_MODELS)))
 kegg_truncation["trace_kept_pct"] = 100 * kegg_truncation.cond.str.replace("trunc_", "").astype(float)
-paths.write(kegg_truncation[["model", "trace_kept_pct", "n", "acc_forced", "acc_lo", "acc_hi"]], "fig5_b_kegg_truncation.csv")
+paths.write(kegg_truncation[["model", "trace_kept_pct", "n", "acc_forced", "acc_lo", "acc_hi"]], "figS4_b_kegg_truncation.csv")
 
 # c: KEGG claim audit, own traces with intact DNA. Denominator = position claim rate x evaluation set size.
 claim_table = parse_claim_table(f"{paths.KEGG_TRACE_DIR}/kegg_trace_claims.txt")
@@ -76,4 +76,4 @@ for claim in ("pos_matches_true|claimed", "pos_seen_in_train|claimed"):
         n_traces = round(values["pos_claimed"] * evaluation_size[split_dir])
         n_true = round(values[claim] * n_traces)
         claim_rows.append((model, claim, 100 * values[claim], n_true, n_traces, *wilson(n_true, n_traces)))
-paths.write(pd.DataFrame(claim_rows, columns=["model", "claim", "pct", "k", "n", "lo", "hi"]), "fig5_c_kegg_claims.csv")
+paths.write(pd.DataFrame(claim_rows, columns=["model", "claim", "pct", "k", "n", "lo", "hi"]), "figS4_c_kegg_claims.csv")

@@ -1,7 +1,7 @@
 {
-  "title": "Code, data splits and figure data for \"Training text shapes DNA dependence in BioReason-style models\"",
+  "title": "Code, data splits, analysis results and figure data for \"Training text shapes DNA use in multimodal language models for variant interpretation\"",
   "upload_type": "software",
-  "description": "Training and evaluation code, KEGG and ClinVar split assignments (including the 1,000-variant ClinVar evaluation subsets and the fixed test-time perturbations), and plotting scripts with the data files they read, for the manuscript \"Training text shapes DNA dependence in BioReason-style models\" by Adarsh Ramamurthy and Li Shen. The models follow the BioReason design: a frozen Nucleotide Transformer v2 encoder, a trained linear projection and Qwen3 fine-tuned with LoRA.",
+  "description": "Training and evaluation code, KEGG and ClinVar split assignments (including the 1,000-variant ClinVar evaluation subsets and the fixed random and consequence-matched test-time perturbations), code and results for consequence-matched swaps, Ensembl paralogy and minimap2 DNA-window sequence similarity audits, and plotting scripts with the data files for all 3 main and 8 supplementary figures, for the manuscript \"Training text shapes DNA use in multimodal language models for variant interpretation\" by Adarsh Ramamurthy and Li Shen. The models follow the BioReason design: a frozen Nucleotide Transformer v2 encoder, a trained linear projection and Qwen3 fine-tuned with LoRA.",
   "creators": [
     {
       "name": "Ramamurthy, Adarsh",

@@ -1,0 +1,13 @@
+dataset,split,window,subset,n_train,n_eval,ge90,ge95,ge99,eq100,exact_var,genes_ge90
+KEGG,Released,1953bp_eval_vs_4001bp_train,Val + test (eval),1159,290,276,276,276,276,186,-1
+KEGG,Released,1953bp_eval_vs_4001bp_train,Test only,1159,146,141,141,141,141,94,-1
+KEGG,Released,4001bp_full_window,Val + test (eval),1159,290,271,271,271,271,186,-1
+KEGG,Released,4001bp_full_window,Test only,1159,146,137,137,137,137,94,-1
+KEGG,Held-out question,1953bp_eval_vs_4001bp_train,Val + test (eval),1155,294,206,206,206,206,206,-1
+KEGG,Held-out question,1953bp_eval_vs_4001bp_train,Test only,1155,146,110,110,110,110,110,-1
+KEGG,Held-out question,4001bp_full_window,Val + test (eval),1155,294,206,206,206,206,206,-1
+KEGG,Held-out question,4001bp_full_window,Test only,1155,146,110,110,110,110,110,-1
+KEGG,Held-out gene,1953bp_eval_vs_4001bp_train,Val + test (eval),1157,292,0,0,0,0,0,-1
+KEGG,Held-out gene,1953bp_eval_vs_4001bp_train,Test only,1157,148,0,0,0,0,0,-1
+KEGG,Held-out gene,4001bp_full_window,Val + test (eval),1157,292,0,0,0,0,0,-1
+KEGG,Held-out gene,4001bp_full_window,Test only,1157,148,0,0,0,0,0,-1

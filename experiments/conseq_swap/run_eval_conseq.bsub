@@ -1,0 +1,10 @@
+#!/bin/bash
+#BSUB -P <project>
+#BSUB -q gpuexpress
+#BSUB -n 4
+#BSUB -R "rusage[mem=64000] span[hosts=1]"
+#BSUB -gpu "num=1:mode=exclusive_process:gmem=40G"
+#BSUB -W 300
+#BSUB -o logs/cq_eval_%J.out
+#BSUB -e logs/cq_eval_%J.err
+bash "${BIOREASON_CODE}/experiments/conseq_swap/sh_eval_conseq.sh"

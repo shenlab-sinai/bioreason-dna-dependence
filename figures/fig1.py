@@ -1,202 +1,234 @@
-"""Fig 1. BioReason-style DNA-LLM, example prompts and input perturbations (schematic, no data).
+"""Fig 1. KEGG predictions depend strongly on the gene name.
 
-a  Architecture: reference and variant DNA -> frozen Nucleotide Transformer v2 -> trained linear projection ->
-   DNA embeddings followed by the prompt text -> Qwen3 with LoRA -> answer. The DNA letters are illustrative.
-b  Example prompts of the two tasks, verbatim and truncated (ClinVar: variation 727365, LRP1, benign).
-c  The input perturbations, each shown as the intact and the perturbed input.
+a  Schematic: KEGG prompt (verbatim, truncated) and the three test-time edits used on KEGG (sequence shuffle,
+   DNA swap, gene-name masking), each shown intact and perturbed.
+b  DNA contribution (accuracy with intact DNA minus accuracy with perturbed DNA) under sequence shuffle and DNA swap,
+   with Wald 90% CIs (the TOST convention) and the +-5 pp equivalence band.
+c  Accuracy with the gene name in the prompt and with it masked at test time (Wilson 95% CIs); the drop is printed
+   on the connector.
+d  Baselines on the released and held-out-gene splits (Wilson 95% CIs): gene-name lookup, text-only and NT XGBoost,
+   text-only LLM and DNA-LLM. Dashed line: majority-class accuracy.
+
+Data: figures/data/fig1_*.csv (written by export/export_fig1.py).
 """
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch, Patch, Rectangle
 
 import style as st
 from style import COLORS, INK, INK2
 
-FIG_W, FIG_H = 6.45, 4.55
-fig = plt.figure(figsize=(FIG_W, FIG_H))
-ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, FIG_W); ax.set_ylim(0, FIG_H); ax.axis("off")   # data units = inches
+dna_contribution = st.data("fig1_b_dna_contribution.csv")
+gene_masking = st.data("fig1_c_gene_masking.csv")
+baselines = st.data("fig1_d_baselines.csv")
+print("lookup", dict(baselines[baselines.model == "gene-name lookup"][["split", "accuracy"]].values),
+      "majority", dict(baselines[baselines.model == "majority class"][["split", "accuracy"]].values))
 
-MONO_FONT = "DejaVu Sans Mono"
-LABEL_SIZE = 7.0                      # box labels
-SMALL_SIZE = st.FS_TICK               # secondary labels, prompt text
-REF_TOKEN_COLOR, VAR_TOKEN_COLOR, DIFF_TOKEN_COLOR = "#D9D9D9", "#6B6B6B", "#A6A6A6"
-TEXT_TOKEN_COLOR = "#F3F3F3"
-SHUFFLE_COLOR, SWAP_COLOR, TRACE_COLOR = COLORS["dna_shuffled"], COLORS["dna_swapped"], COLORS["reasoning"]
-MONO_CHAR_WIDTH = 0.0542              # width of one 6.5 pt monospace character (in)
+SHUFFLE_COLOR = st.COND_COLOR["nucshuf"]
+SWAP_COLOR = st.COND_COLOR["swap"]
+DNA_TEXT_COLOR = COLORS["dna_real"]
+TEXT_ONLY_COLOR = COLORS["text_only"]
+DNA_ONLY_COLOR = COLORS["dna_only"]
+GENE_MASK_COLOR = COLORS["genemask"]
+ROW_OFFSET = 0.17
 
-
-def draw_box(x, y, width, height, fc="white", ec=INK, lw=0.6):
-    ax.add_patch(FancyBboxPatch((x, y), width, height, boxstyle="round,pad=0,rounding_size=0.03", fc=fc, ec=ec, lw=lw,
-                                zorder=1))
-
-
-def draw_text(x, y, text, size=LABEL_SIZE, ha="left", va="center", **kwargs):
-    kwargs.setdefault("color", INK)
-    ax.text(x, y, text, fontsize=size, ha=ha, va=va, zorder=5, **kwargs)
-
-
-def draw_arrow(x0, y0, x1, y1):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=6, color=INK, lw=0.6,
-                                 shrinkA=0, shrinkB=0, zorder=3))
-
-
-def draw_tokens(x, y, n_tokens, fc, size=0.09, gap=0.018, hatch=None, ec=INK):
-    """A row of small square tokens; returns the x of its right end."""
-    for i in range(n_tokens):
-        ax.add_patch(Rectangle((x + i * (size + gap), y), size, size, fc=fc, ec=ec, lw=0.35, hatch=hatch, zorder=4))
-    return x + n_tokens * (size + gap) - gap
-
-
-def draw_mono(x, y, text, color=INK, bold=None):
-    """Monospace string; characters whose index is in `bold` are bold and drawn in `color`. Returns the right end x."""
-    for i, char in enumerate(text):
-        is_bold = bold is not None and i in bold
-        ax.text(x + (i + 0.5) * MONO_CHAR_WIDTH, y, char, fontsize=SMALL_SIZE, family=MONO_FONT, ha="center", va="center",
-                color=color if (bold is None or is_bold) else INK, fontweight="bold" if is_bold else "normal", zorder=5)
-    return x + len(text) * MONO_CHAR_WIDTH
-
-
-# =============================================================================== a: architecture
-st.panel_letter_xy(fig, "a", 0.0, FIG_H)
-row_y = 4.16                          # center line of the architecture row
-box_height = 0.44
-
-draw_text(0.08, row_y + 0.20, "Reference", size=SMALL_SIZE, color=INK2)
-draw_mono(0.08, row_y + 0.08, "CCTCCAGGCTCGCG")
-draw_text(0.08, row_y - 0.08, "Variant", size=SMALL_SIZE, color=INK2)
-draw_mono(0.08, row_y - 0.20, "CCTCCAGGCTGGCG", bold={10})
-ax.add_patch(Rectangle((0.08 + 10 * MONO_CHAR_WIDTH, row_y - 0.27), MONO_CHAR_WIDTH, 0.43, fc="none", ec=INK, lw=0.5, zorder=4))
-draw_text(0.08 + 7 * MONO_CHAR_WIDTH, row_y - 0.38, "±1,024 bp", size=SMALL_SIZE, color=INK2, ha="center")
-
-# The five arrows share the leftover width equally, so the row spans the full figure width.
-ANSWER_BOX_WIDTH = 0.80
-DNA_TOKEN_WIDTH, DNA_TOKEN_HEIGHT = 0.20, 0.13       # the ref / var / diff tokens
-TOKEN_STRIP_WIDTH = 3 * DNA_TOKEN_WIDTH + 2 * 0.02 + 0.07 + 7 * 0.108 - 0.018
-row_start_x = 0.08 + 14 * MONO_CHAR_WIDTH + 0.06
-arrow_length = (FIG_W - 0.03 - (row_start_x + 0.82 + 0.64 + TOKEN_STRIP_WIDTH + 0.80 + ANSWER_BOX_WIDTH)) / 5
-x = row_start_x
-draw_arrow(x, row_y, x + arrow_length, row_y); x += arrow_length
-draw_box(x, row_y - box_height / 2, 0.82, box_height, fc="#ECECEC")
-draw_text(x + 0.41, row_y + 0.06, "Nucleotide\nTransformer v2", ha="center", linespacing=1.05)
-draw_text(x + 0.41, row_y - 0.15, "frozen", size=SMALL_SIZE, ha="center", color=INK2, style="italic")
-x += 0.82
-draw_arrow(x, row_y, x + arrow_length, row_y); x += arrow_length
-draw_box(x, row_y - box_height / 2, 0.64, box_height)
-draw_text(x + 0.32, row_y + 0.06, "Linear\nprojection", ha="center", linespacing=1.05)
-draw_text(x + 0.32, row_y - 0.15, "trained", size=SMALL_SIZE, ha="center", color=INK2, style="italic")
-x += 0.64
-draw_arrow(x, row_y, x + arrow_length, row_y); x += arrow_length
-
-strip_x = x                                            # LLM input: DNA tokens, then prompt-text tokens
-dna_token_y = row_y - DNA_TOKEN_HEIGHT / 2
-for i, (fc, label, text_color) in enumerate(((REF_TOKEN_COLOR, "ref", INK), (VAR_TOKEN_COLOR, "var", "white"),
-                                             (DIFF_TOKEN_COLOR, "diff", INK))):
-    ax.add_patch(Rectangle((strip_x + i * (DNA_TOKEN_WIDTH + 0.02), dna_token_y), DNA_TOKEN_WIDTH, DNA_TOKEN_HEIGHT,
-                           fc=fc, ec=INK, lw=0.35, zorder=4))
-    draw_text(strip_x + i * (DNA_TOKEN_WIDTH + 0.02) + DNA_TOKEN_WIDTH / 2, row_y, label, size=SMALL_SIZE, ha="center",
-              color=text_color)
-text_tokens_x = strip_x + 3 * DNA_TOKEN_WIDTH + 2 * 0.02 + 0.07
-strip_end = draw_tokens(text_tokens_x, row_y - 0.045, 7, TEXT_TOKEN_COLOR, ec=INK2)
-draw_text(strip_x, row_y + 0.16, "DNA", size=SMALL_SIZE, color=INK2)
-draw_text(text_tokens_x, row_y + 0.16, "prompt text", size=SMALL_SIZE, color=INK2)
-draw_arrow(strip_end, row_y, strip_end + arrow_length, row_y)
-llm_box_x = strip_end + arrow_length
-draw_box(llm_box_x, row_y - box_height / 2, 0.80, box_height, fc="#ECECEC")
-draw_text(llm_box_x + 0.40, row_y + 0.06, "Qwen3\n1.7B or 4B", ha="center", linespacing=1.05)
-draw_text(llm_box_x + 0.40, row_y - 0.15, "LoRA", size=SMALL_SIZE, ha="center", color=INK2, style="italic")
-answer_box_x = llm_box_x + 0.80 + arrow_length
-draw_arrow(llm_box_x + 0.80, row_y, answer_box_x, row_y)
-draw_box(answer_box_x, row_y - box_height / 2, ANSWER_BOX_WIDTH, box_height)
-draw_text(answer_box_x + ANSWER_BOX_WIDTH / 2, row_y + 0.08, "Answer", size=SMALL_SIZE, color=INK2, ha="center")
-draw_text(answer_box_x + ANSWER_BOX_WIDTH / 2, row_y - 0.09, "benign", ha="center", family=MONO_FONT, size=SMALL_SIZE)
-
-# =============================================================================== b: example prompts (verbatim, truncated)
-prompts_top_y = row_y - 0.56
-st.panel_letter_xy(fig, "b", 0.0, prompts_top_y)
-# (line, gene symbol to set in bold or None)
-KEGG_PROMPT_LINES = [
-    ("[ref] [var]   (projected DNA embeddings)", None),
+# ---------------------------------------------------------------- inch grid (bottom-up)
+FIG_W = st.WIDTH_2COL
+D_Y, D_H = 0.42, 1.08            # d: baselines
+BC_Y, BC_H = 2.14, 1.06          # b | c
+A_TOP_GAP = 0.10                 # gap between top of b/c (incl. c's legend) and bottom of a
+LINE_HEIGHT = 0.104
+KEGG_LINES = [
+    ("[ref] [var]  (projected DNA embeddings)", None),
     ("Chromosome Number: 1", None),
     ("Network Definition of the pathway:", None),
     ("  TARDBP* -| CxI -> Q", "TARDBP"),
-    ("Genes in the pathway: TARDBP; TAR DNA binding", "TARDBP"),
-    ("  protein | ND1; NADH dehydrogenase, subunit 1", None),
-    ("  (complex I) | ND2; MTND2 | ...", None),
-    ("Given this context, what is the biological effect", None),
-    ("of this TARDBP allele, specifically what disease", "TARDBP"),
-    ("does this contribute to?", None),
+    ("Genes in the pathway: TARDBP; TAR DNA", "TARDBP"),
+    ("  binding protein | ND1; NADH dehydrogenase,", None),
+    ("  subunit 1 (complex I) | ...", None),
+    ("Given this context, what is the biological", None),
+    ("effect of this TARDBP allele, specifically", "TARDBP"),
+    ("what disease does this contribute to?", None),
 ]
-CLINVAR_PROMPT_LINES = [
-    ("[ref] [var] [diff]   (projected DNA embeddings)", None),
-    ('{"gene": "LRP1", "chromosome": "12",', "LRP1"),
-    (' "local_sequence_motif": {', None),
-    ('   "cpg_dinucleotide_change":', None),
-    ('     "disrupts CpG dinucleotide", ...},', None),
-    (' "alphagenome_local_regulatory_prediction": {', None),
-    ('   "atac_chromatin_accessibility": {', None),
-    ('     "summary_percentile": 0.5473, ...}, ...}}', None),
-    ("Based on the evidence above, determine whether this", None),
-    ("variant is pathogenic or benign.", None),
-]
-LINE_HEIGHT = 0.112
-n_lines = max(len(KEGG_PROMPT_LINES), len(CLINVAR_PROMPT_LINES))
-prompt_box_height = n_lines * LINE_HEIGHT + 0.10
-prompt_box_width = 52 * MONO_CHAR_WIDTH + 0.14
-prompt_box_gap = FIG_W - 0.03 - 0.08 - 2 * prompt_box_width
-prompt_box_y = prompts_top_y - 0.30 - prompt_box_height
-for box_index, (title, answer, lines) in enumerate((("KEGG prompt", "Answer: amyotrophic lateral sclerosis", KEGG_PROMPT_LINES),
-                                                   ("ClinVar prompt (DNA+evidence model)", "Answer: benign", CLINVAR_PROMPT_LINES))):
-    box_x = 0.08 + box_index * (prompt_box_width + prompt_box_gap)
-    draw_text(box_x, prompt_box_y + prompt_box_height + 0.09, title, weight="bold")
-    draw_box(box_x, prompt_box_y, prompt_box_width, prompt_box_height, ec=INK2, lw=0.5)
-    for line_index, (line, gene) in enumerate(lines):
-        bold = None
-        if gene:
-            gene_start = line.index(gene)
-            bold = set(range(gene_start, gene_start + len(gene)))
-        draw_mono(box_x + 0.07, prompt_box_y + prompt_box_height - 0.10 - line_index * LINE_HEIGHT, line,
-                  color=INK2 if line_index == 0 else INK, bold=bold)
-    draw_text(box_x, prompt_box_y - 0.10, answer, size=SMALL_SIZE, family=MONO_FONT, color=INK2)
-prompt_box_y -= 0.22
+PROMPT_H = len(KEGG_LINES) * LINE_HEIGHT + 0.08
+A_H = 0.17 + PROMPT_H + 0.20
+A_BOT = BC_Y + BC_H + 0.22 + A_TOP_GAP
+FIG_H = A_BOT + A_H + 0.04
+fig = plt.figure(figsize=(FIG_W, FIG_H))
 
-# =============================================================================== c: perturbations
-perturbations_top_y = prompt_box_y - 0.22
-st.panel_letter_xy(fig, "c", 0.0, perturbations_top_y)
-COLUMN_TITLES = ["Sequence shuffle", "DNA swap", "Gene-name masking", "Label hint (training)", "Trace swap"]
-column_width = (FIG_W - 0.03 - 0.62) / 5
-column_x = [0.62 + i * column_width for i in range(5)]
-header_y = perturbations_top_y - 0.10
-intact_y, perturbed_y = header_y - 0.34, header_y - 0.80
-for x, title in zip(column_x, COLUMN_TITLES):
-    draw_text(x, header_y, title, weight="bold")
-ax.plot([0.04, FIG_W - 0.03], [header_y - 0.11, header_y - 0.11], color="#BFBFBF", lw=0.5)
-draw_text(0.04, intact_y, "Intact", size=SMALL_SIZE, color=INK2)
-draw_text(0.04, perturbed_y, "Perturbed", size=SMALL_SIZE, color=INK2)
 
-# sequence shuffle: bases permuted, then re-encoded
-draw_mono(column_x[0], intact_y, "ACGTTGCAGC")
-draw_mono(column_x[0], perturbed_y, "GCTAGCAGTC", color=SHUFFLE_COLOR, bold=set(range(10)))
-# DNA swap: DNA from another test example (B) with a different label
-for y, fc, label in ((intact_y, VAR_TOKEN_COLOR, "DNA of A, text of A"), (perturbed_y, SWAP_COLOR, "DNA of B, text of A")):
-    dna_end = draw_tokens(column_x[1], y - 0.02, 3, fc)
+def add_axes(x0, y0, width, height):
+    return st.axes_in(fig, x0, y0, width, height)
+
+
+# =============================================================================== a: schematic
+sx = fig.add_axes([0.03 / FIG_W, 0, (FIG_W - 0.06) / FIG_W, 1], zorder=-1)
+sx.set_xlim(0.03, FIG_W - 0.03); sx.set_ylim(0, FIG_H); sx.axis("off")
+MONO_FONT = "DejaVu Sans Mono"
+LABEL_SIZE, SMALL_SIZE = 7.0, st.FS_TICK
+VAR_TOKEN_COLOR, TEXT_TOKEN_COLOR = "#6B6B6B", "#F3F3F3"
+MONO_CHAR_WIDTH = 0.0542
+
+
+def draw_box(x, y, w, h, fc="white", ec=INK, lw=0.6):
+    sx.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.03", fc=fc, ec=ec, lw=lw, zorder=1))
+
+
+def draw_text(x, y, s, size=LABEL_SIZE, ha="left", va="center", **kw):
+    kw.setdefault("color", INK)
+    sx.text(x, y, s, fontsize=size, ha=ha, va=va, zorder=5, **kw)
+
+
+def draw_tokens(x, y, n, fc, s=0.09, gap=0.018, ec=INK):
+    for i in range(n):
+        sx.add_patch(Rectangle((x + i * (s + gap), y), s, s, fc=fc, ec=ec, lw=0.35, zorder=4))
+    return x + n * (s + gap) - gap
+
+
+def draw_mono(x, y, s, color=INK, bold=None):
+    for i, ch in enumerate(s):
+        is_bold = bold is not None and i in bold
+        sx.text(x + (i + 0.5) * MONO_CHAR_WIDTH, y, ch, fontsize=SMALL_SIZE, family=MONO_FONT, ha="center", va="center",
+                color=color if (bold is None or is_bold) else INK, fontweight="bold" if is_bold else "normal", zorder=5)
+    return x + len(s) * MONO_CHAR_WIDTH
+
+
+A_TOP = FIG_H - 0.04
+st.panel_letter_xy(fig, "a", 0.0, FIG_H)
+PX = 0.14
+PW = max(len(s) for s, _ in KEGG_LINES) * MONO_CHAR_WIDTH + 0.14
+py = A_TOP - 0.17 - PROMPT_H
+draw_text(PX, A_TOP - 0.07, "KEGG prompt", weight="bold")
+draw_box(PX, py, PW, PROMPT_H, ec=INK2, lw=0.5)
+for i, (line, gene) in enumerate(KEGG_LINES):
+    bold = None
+    if gene:
+        g0 = line.index(gene)
+        bold = set(range(g0, g0 + len(gene)))
+    draw_mono(PX + 0.07, py + PROMPT_H - 0.09 - i * LINE_HEIGHT, line, color=INK2 if i == 0 else INK, bold=bold)
+draw_text(PX, py - 0.11, "Answer: amyotrophic lateral sclerosis", size=SMALL_SIZE, family=MONO_FONT, color=INK2)
+
+TX0 = PX + PW + 0.22
+x0s = [TX0 + 0.58, TX0 + 1.56, TX0 + 2.53]
+yh = A_TOP - 0.07
+yo = py + PROMPT_H * 0.70
+yp = py + PROMPT_H * 0.30
+for x0, title in zip(x0s, ("Sequence shuffle", "DNA swap", "Gene-name masking")):
+    draw_text(x0, yh, title, weight="bold")
+sx.plot([TX0, FIG_W - 0.03], [yh - 0.11, yh - 0.11], color="#BFBFBF", lw=0.5)
+draw_text(TX0, yo, "Intact", size=SMALL_SIZE, color=INK2)
+draw_text(TX0, yp, "Perturbed", size=SMALL_SIZE, color=INK2)
+draw_mono(x0s[0], yo, "ACGTTGCAGC")
+draw_mono(x0s[0], yp, "GCTAGCAGTC", color=SHUFFLE_COLOR, bold=set(range(10)))
+for y, fc, lab in ((yo, VAR_TOKEN_COLOR, "DNA of A, text of A"), (yp, SWAP_COLOR, "DNA of B, text of A")):
+    dna_end = draw_tokens(x0s[1], y - 0.02, 2, fc)
     draw_tokens(dna_end + 0.04, y - 0.02, 4, TEXT_TOKEN_COLOR, ec=INK2)
-    draw_text(column_x[1], y - 0.12, label, size=SMALL_SIZE, color=INK2)
-# gene-name masking
-draw_mono(column_x[2], intact_y, '"LRP1"')
-draw_mono(column_x[2], perturbed_y, '"[masked gene]"', color=INK2, bold=set())
-# label hint (training time)
-draw_text(column_x[3], intact_y, "no hint", size=SMALL_SIZE, color=INK2)
-for line_index, line in enumerate(("“A prior curated", "assessment classified", "this variant as X.”")):
-    draw_text(column_x[3], perturbed_y + 0.11 - line_index * 0.11, line, size=SMALL_SIZE, color=COLORS["hint_edge"])
-# trace swap (reasoning models)
-for y, fc, label, text_color in ((intact_y, COLORS["reasoning_light"], "trace of A", INK),
-                                 (perturbed_y, TRACE_COLOR, "trace of B", "white")):
-    ax.add_patch(Rectangle((column_x[4], y - 0.055), 0.58, 0.11, fc=fc, ec=INK, lw=0.35, zorder=4))
-    draw_text(column_x[4] + 0.29, y, label, size=SMALL_SIZE, ha="center", color=text_color)
-    draw_arrow(column_x[4] + 0.60, y, column_x[4] + 0.68, y)
-    draw_text(column_x[4] + 0.70, y, "Answer", size=SMALL_SIZE, color=INK2)
+    draw_text(x0s[1], y - 0.13, lab, size=SMALL_SIZE, color=INK2)
+draw_mono(x0s[2], yo, "TARDBP", bold=set(range(6)))
+draw_mono(x0s[2], yp, "[masked gene]", color=INK2, bold=set())
 
-# Crop the empty band below c: keep the inch scale and move the bottom edge up to the lowest drawn element.
-figure_bottom = perturbed_y - 0.22
-ax.set_ylim(figure_bottom, FIG_H)
-fig.set_size_inches(FIG_W, FIG_H - figure_bottom)
+
+# ================================================================ b | c (shared row labels)
+def plot_perturbation_pair(ax, row_y, get_interval):
+    intervals = {}
+    for condition, offset, marker, color in (("nucshuf", ROW_OFFSET, "s", SHUFFLE_COLOR),
+                                             ("swap", -ROW_OFFSET, "D", SWAP_COLOR)):
+        lo, estimate, hi = get_interval(condition)
+        st.errbar(ax, lo, hi, row_y + offset, color)
+        ax.plot(estimate, row_y + offset, zorder=3, **st.mk(marker, color))
+        intervals[condition] = (lo, estimate, hi)
+    return intervals
+
+
+TOP_ROWS = [("released", "1.7B", "Released split, 1.7B"),
+            ("released", "4B", "Released split, 4B"),
+            ("held-out gene", "1.7B", "Held-out-gene split, 1.7B")]
+TOP_YLIM = (-2.45, 0.62)
+row_labels_top = [label for _, _, label in TOP_ROWS]
+PERTURBATION = {"nucshuf": "sequence shuffle", "swap": "DNA swap"}
+
+ax_b = add_axes(1.22, BC_Y, 1.95, BC_H)
+ax_b.axvspan(-5, 5, color="#F2F2F2", lw=0, zorder=0)
+st.ref_line(ax_b, 0)
+first_row_intervals = None
+for row_index, (split, size, _) in enumerate(TOP_ROWS):
+    def tost_interval(condition, split=split, size=size):
+        row = dna_contribution[(dna_contribution.split == split) & (dna_contribution.model_size == size)
+                               & (dna_contribution.perturbation == PERTURBATION[condition])].iloc[0]
+        return row.ci90_lo, row.dna_contribution, row.ci90_hi
+    intervals = plot_perturbation_pair(ax_b, -row_index, tost_interval)
+    first_row_intervals = first_row_intervals or intervals
+ax_b.set_yticks([0, -1, -2], row_labels_top)
+ax_b.set_ylim(*TOP_YLIM)
+ax_b.set_xlim(-8, 8); ax_b.set_xticks([-5, 0, 5], ["−5", "0", "5"])
+ax_b.set_xlabel("DNA contribution (pp, 90% CI)")
+st.clean_y(ax_b)
+st.direct_label(ax_b, first_row_intervals["nucshuf"][2] + 0.4, ROW_OFFSET, "Sequence shuffle", "nucshuf")
+st.direct_label(ax_b, first_row_intervals["swap"][2] + 0.4, -ROW_OFFSET, "DNA swap", "swap")
+st.panel_letter(fig, ax_b, "b", x_in=0.0, dy_in=0.04)
+
+ax_c = add_axes(3.55, BC_Y, 2.80, BC_H)
+for row_index, (split, size, _) in enumerate(TOP_ROWS):
+    row_y = -row_index
+    row = gene_masking[(gene_masking.split == split) & (gene_masking.model_size == size)].iloc[0]
+    ax_c.plot([row.accuracy_gene_masked, row.accuracy_gene_in_prompt], [row_y, row_y], color="#D9D9D9", lw=3.2,
+              solid_capstyle="butt", zorder=1)
+    ax_c.text((row.accuracy_gene_masked + row.accuracy_gene_in_prompt) / 2, row_y, f"{row.accuracy_drop:.1f} pp",
+              ha="center", va="center", fontsize=st.FS_TICK, color=INK, zorder=4,
+              bbox=dict(boxstyle="square,pad=0.12", fc="#D9D9D9", ec="none"))
+    for variant, color in (("gene_in_prompt", DNA_TEXT_COLOR), ("gene_masked", GENE_MASK_COLOR)):
+        st.errbar(ax_c, row[f"lo_{variant}"], row[f"hi_{variant}"], row_y, color, zorder=2)
+        ax_c.plot(row[f"accuracy_{variant}"], row_y, zorder=3, **st.mk("o", color))
+ax_c.set_yticks([0, -1, -2], row_labels_top)
+ax_c.set_ylim(*TOP_YLIM)
+ax_c.set_xlim(0, 100); ax_c.set_xticks([0, 25, 50, 75, 100])
+ax_c.set_xlabel("Accuracy (%)")
+st.clean_y(ax_c)
+st.share_rows([ax_b, ax_c])
+ax_c.legend(handles=[Line2D([], [], label="Gene name in prompt", **st.mk("o", DNA_TEXT_COLOR)),
+                     Line2D([], [], label="Gene name masked", **st.mk("o", GENE_MASK_COLOR))],
+            loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False, fontsize=st.FS_TICK,
+            handletextpad=0.3, columnspacing=1.2, borderaxespad=0.2)
+st.panel_letter(fig, ax_c, "c", x_in=3.30, dy_in=0.04)
+
+# ================================================================ d: baselines on the two splits
+BASELINE_ROWS = [("gene-name lookup", "Gene-name lookup"), ("text-only XGBoost", "Text-only XGBoost"),
+                 ("DNA-only XGBoost", "DNA-only XGBoost"), ("text-only LLM", "Text-only LLM"), ("DNA-LLM", "DNA-LLM")]
+BASELINE_STYLE = {"gene-name lookup": dict(marker="x", color=INK, mfc=INK, mec=INK, ms=st.MS["x"], mew=0.9, ls="none"),
+                  "text-only XGBoost": st.classical_kw(TEXT_ONLY_COLOR), "DNA-only XGBoost": st.classical_kw(DNA_ONLY_COLOR),
+                  "text-only LLM": st.mk("o", TEXT_ONLY_COLOR), "DNA-LLM": st.mk("o", DNA_TEXT_COLOR)}
+baseline_y = np.arange(len(BASELINE_ROWS))[::-1].astype(float)
+d_axes = []
+printed_values = {}
+for split_index, (split, title) in enumerate((("released", "Released split"), ("held-out gene", "Held-out-gene split"))):
+    ax_d = add_axes(1.22 + split_index * 2.08, D_Y, 1.84, D_H)
+    d_axes.append(ax_d)
+    split_rows = baselines[baselines.split == split].set_index("model")
+    printed_values[split] = {model: round(split_rows.loc[model].accuracy, 1) for model, _ in BASELINE_ROWS}
+    st.chance_line(ax_d, split_rows.loc["majority class"].accuracy)
+    for row_y, (model, _) in zip(baseline_y, BASELINE_ROWS):
+        row = split_rows.loc[model]
+        marker_style = BASELINE_STYLE[model]
+        if not np.isnan(row.lo):
+            st.errbar(ax_d, row.lo, row.hi, row_y, marker_style["color"])
+        ax_d.plot(row.accuracy, row_y, zorder=3, **marker_style)
+    ax_d.set_xlim(-6, 106); ax_d.set_xticks([0, 25, 50, 75, 100])
+    ax_d.set_ylim(-0.6, len(BASELINE_ROWS) - 0.4)
+    ax_d.set_title(title, fontsize=st.FS_LABEL)
+    ax_d.set_yticks(baseline_y, [label for _, label in BASELINE_ROWS])
+    st.clean_y(ax_d); st.xgrid(ax_d)
+    ax_d.set_xlabel("Accuracy (%)")
+st.share_rows(d_axes)
+print("d values:", printed_values)
+fig.legend(handles=[Line2D([], [], ls="none", label="XGBoost", **st.classical_kw("#8C8C8C")),
+                    Line2D([], [], label="LLM (1.7B)", **st.mk("o", "#8C8C8C")),
+                    Line2D([], [], color=st.CHANCE, lw=st.CHANCE_LW, ls=st.CHANCE_DASH, label="Majority class"),
+                    Patch(fc=TEXT_ONLY_COLOR, ec="none", label="Text only"),
+                    Patch(fc=DNA_ONLY_COLOR, ec="none", label="DNA only"),
+                    Patch(fc=DNA_TEXT_COLOR, ec="none", label="DNA and text")],
+           loc="center left", bbox_to_anchor=(5.42 / FIG_W, (D_Y + D_H / 2) / FIG_H), ncol=1, frameon=False,
+           fontsize=st.FS_TICK, handlelength=1.3, handletextpad=0.4, labelspacing=0.45, borderaxespad=0, borderpad=0)
+st.panel_letter(fig, d_axes[0], "d", x_in=0.0, dy_in=0.20)
+
 st.save(fig, "fig1")

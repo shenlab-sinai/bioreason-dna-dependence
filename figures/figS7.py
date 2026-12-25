@@ -1,81 +1,74 @@
-"""Fig S7. GRPO on the ClinVar reasoning models (greedy decoding, n = 1,000 variants per test subset).
+"""Fig S7. KEGG DNA contributions and ClinVar macro-F1 across training replicates (final checkpoints).
 
-a  Accuracy of the 4B reasoning model after SFT only, plain GRPO and GRPO with a perception term, on two disjoint
-   1,000-variant test subsets (one training run per model; the subsets are not training replicates). Dashed line: the
-   DNA+evidence model without reasoning on subset 1. Wilson 95% CIs.
-b  DNA contribution under embedding shuffle (accuracy with intact minus shuffled DNA, subset 1), Wald 95% CIs of the
-   paired difference. No plain-GRPO 1.7B model was trained.
+a, b  KEGG held-out-question and held-out-gene splits, sharing one y axis: accuracy of the DNA-LLM with intact DNA and
+      with embedding shuffle, and of the text-only model trained with the same seed, for the main 1.7B model, 1.7B
+      replicates A and B, and the 4B model. Wilson 95% CIs; exact McNemar's test of intact vs embedding shuffle printed.
+c     ClinVar macro-F1 on the full test set of the DNA-only and DNA+evidence models: main models and replicates.
 
 Data: figures/data/figS7_*.csv (written by export/export_figS7.py).
 """
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 import style as st
-from style import COLORS, INK
+from style import COLORS
 
-accuracy = st.data("figS7_a_accuracy.csv")
-embedding_shuffle = st.data("figS7_b_embshuf_contribution.csv")
+kegg_accuracy = st.data("figS7_ab_kegg_accuracy.csv")
+kegg_tests = st.data("figS7_ab_kegg_intact_vs_embshuf.csv")
+clinvar_macro_f1 = st.data("figS7_c_clinvar_macro_f1.csv")
 
-FIG_W, FIG_H = st.WIDTH_2COL, 2.0
+FIG_W, FIG_H = st.WIDTH_2COL, 2.16
 fig = plt.figure(figsize=(FIG_W, FIG_H))
-PANEL_X0, PANEL_W, PANEL_GAP, PANEL_Y0, PANEL_H = 0.42, 2.55, 0.62, 0.34, 1.42
-ax_accuracy = st.axes_in(fig, PANEL_X0, PANEL_Y0, PANEL_W, PANEL_H)
-ax_shuffle = st.axes_in(fig, PANEL_X0 + PANEL_W + PANEL_GAP, PANEL_Y0, PANEL_W, PANEL_H)
+PANEL_Y0, PANEL_H = 0.50, 1.38
+ax_question = st.axes_in(fig, 0.42, PANEL_Y0, 1.86, PANEL_H)
+ax_gene = st.axes_in(fig, 0.42 + 1.86 + 0.20, PANEL_Y0, 1.86, PANEL_H, sharey=ax_question)
+ax_clinvar = st.axes_in(fig, 0.42 + 2 * 1.86 + 0.20 + 0.66, PANEL_Y0, 1.44, PANEL_H)
 
-DARK_PURPLE = COLORS["dark_purple"]
-MARKER_COLOR = {"SFT": COLORS["reasoning_light"], "GRPO": COLORS["reasoning"], "GRPO + perception": DARK_PURPLE}
-INTERVAL_COLOR = {"SFT": COLORS["reasoning"], "GRPO": COLORS["reasoning"], "GRPO + perception": DARK_PURPLE}
-X_OFFSET = {"SFT": -0.22, "GRPO": 0.0, "GRPO + perception": 0.22}
+# ---------------------------------------------------------------- a, b: KEGG held-out splits
+KEGG_MODELS = [("1.7B", "main", "1.7B\nmain"), ("1.7B", "replicate A", "1.7B\nrep. A"),
+               ("1.7B", "replicate B", "1.7B\nrep. B"), ("4B", "main", "4B\n")]
+CONDITIONS = [("intact DNA", -0.22, COLORS["dna_real"]), ("embedding shuffle", 0.0, COLORS["dna_shuffled"]),
+              ("text-only model", 0.22, COLORS["text_only"])]
+for ax, split, title in ((ax_question, "held-out question", "KEGG held-out-question split"),
+                         (ax_gene, "held-out gene", "KEGG held-out-gene split")):
+    for model_index, (size, run, tick_label) in enumerate(KEGG_MODELS):
+        rows = kegg_accuracy[(kegg_accuracy.split == split) & (kegg_accuracy.model_size == size) & (kegg_accuracy.run == run)]
+        for condition, offset, color in CONDITIONS:
+            row = rows[rows.condition == condition].iloc[0]
+            st.errbar(ax, row.lo, row.hi, model_index + offset, color, horizontal=False)
+            ax.plot(model_index + offset, row.accuracy, zorder=3, **st.mk("o", color))
+        test = kegg_tests[(kegg_tests.split == split) & (kegg_tests.model_size == size) & (kegg_tests.run == run)].iloc[0]
+        print("McNemar intact vs embshuf", split, tick_label.replace("\n", " "), f"{st.mcnemar(test.W, test.L):.2g}")
+    ax.set_xticks(range(len(KEGG_MODELS)), [tick_label for *_, tick_label in KEGG_MODELS])
+    ax.tick_params(axis="x", length=0)
+    ax.set_xlim(-0.5, 3.5)
+    ax.grid(axis="y", color=st.GRID, lw=st.GRID_LW); ax.set_axisbelow(True)
+    ax.set_title(title)
+ax_question.set_ylim(58, 95); ax_question.set_yticks([60, 70, 80, 90])
+ax_question.set_ylabel("Accuracy (%)")
+st.share_rows([ax_question, ax_gene])
 
+# ---------------------------------------------------------------- c: ClinVar replicates
+RUN_X = {"main": 0, "replicate A": 1, "replicate B": 2}
+for model, color, offset in (("DNA-only", COLORS["dna_only"], -0.13), ("DNA+evidence", COLORS["dna_real"], 0.13)):
+    for run in ("main", "replicate A", "replicate B"):
+        value = clinvar_macro_f1[(clinvar_macro_f1.model == model) & (clinvar_macro_f1.run == run)].iloc[0].macro_f1
+        print(f"ClinVar {model} {run} final macro-F1 {value:.2f}")
+        ax_clinvar.plot(RUN_X[run] + offset, value, zorder=3, **st.mk("o", color))
+ax_clinvar.set_xticks([0, 1, 2], ["Main", "Rep. A", "Rep. B"])
+ax_clinvar.tick_params(axis="x", length=0)
+ax_clinvar.set_xlim(-0.5, 2.5)
+ax_clinvar.set_ylim(84.5, 89.5); ax_clinvar.set_yticks([85, 86, 87, 88, 89])
+ax_clinvar.grid(axis="y", color=st.GRID, lw=st.GRID_LW); ax_clinvar.set_axisbelow(True)
+ax_clinvar.set_ylabel("Macro-F1 (%)")
+ax_clinvar.set_title("ClinVar full test set")
 
-def plot_point(ax, x, value, lo, hi, training):
-    st.errbar(ax, lo, hi, x, INTERVAL_COLOR[training], horizontal=False)
-    ax.plot(x, value, zorder=3, **st.mk("o", MARKER_COLOR[training], edge=DARK_PURPLE if training == "SFT" else INK))
-
-
-# a: accuracy
-no_reasoning_accuracy = accuracy[accuracy.training == "none"].iloc[0].accuracy
-ax_accuracy.axhline(no_reasoning_accuracy, color=st.CHANCE, lw=st.CHANCE_LW, ls=st.CHANCE_DASH, zorder=1)
-st.direct_label(ax_accuracy, 1.5, no_reasoning_accuracy + 0.35, "DNA+evidence model, no reasoning", color=st.CHANCE,
-                ha="right", va="bottom")
-for subset_index, subset in enumerate(("subset 1", "subset 2")):
-    for training in ("SFT", "GRPO", "GRPO + perception"):
-        row = accuracy[(accuracy.subset == subset) & (accuracy.training == training)].iloc[0]
-        lo, hi = st.wilson(int(row.k), int(row.n))
-        plot_point(ax_accuracy, subset_index + X_OFFSET[training], row.accuracy, lo, hi, training)
-        if training != "SFT":
-            print("McNemar vs SFT", subset, training, f"{row.mcnemar_p_vs_sft:.3g}", int(row.n))
-ax_accuracy.set_xticks([0, 1], ["Subset 1", "Subset 2"])
-ax_accuracy.set_xlim(-0.55, 1.55)
-ax_accuracy.tick_params(axis="x", length=0)
-ax_accuracy.set_ylim(74, 90); ax_accuracy.set_yticks([75, 80, 85, 90])
-ax_accuracy.set_ylabel("Accuracy (%)")
-ax_accuracy.set_xlabel("1,000-variant test subset")
-ax_accuracy.set_title("4B reasoning model")
-ax_accuracy.grid(axis="y", color=st.GRID, lw=st.GRID_LW); ax_accuracy.set_axisbelow(True)
-
-# b: DNA contribution under embedding shuffle (the 1.7B pair sits side by side: no plain-GRPO 1.7B model)
-SHUFFLE_X = {("1.7B", "SFT"): -0.11, ("1.7B", "GRPO + perception"): 0.11,
-             ("4B", "SFT"): 1 - 0.22, ("4B", "GRPO"): 1.0, ("4B", "GRPO + perception"): 1 + 0.22}
-for row in embedding_shuffle.itertuples():
-    contribution, lo, hi = st.paired_wald(row.W, row.L, row.n, 0.95)
-    plot_point(ax_shuffle, SHUFFLE_X[(row.model_size, row.training)], contribution, lo, hi, row.training)
-print(embedding_shuffle.round(4).to_string())
-st.ref_line(ax_shuffle, 0, vertical=False)
-ax_shuffle.set_xticks([0, 1], ["1.7B", "4B"])
-ax_shuffle.set_xlim(-0.55, 1.55)
-ax_shuffle.tick_params(axis="x", length=0)
-ax_shuffle.set_ylim(-3, 24); ax_shuffle.set_yticks([0, 5, 10, 15, 20])
-ax_shuffle.set_ylabel("DNA contribution (pp)")
-ax_shuffle.set_xlabel("Reasoning model, subset 1")
-ax_shuffle.set_title("Embedding shuffle")
-ax_shuffle.grid(axis="y", color=st.GRID, lw=st.GRID_LW); ax_shuffle.set_axisbelow(True)
-
-legend_handles = [plt.Line2D([], [], label=training, **st.mk("o", color, edge=DARK_PURPLE if training == "SFT" else INK))
-                  for training, color in MARKER_COLOR.items()]
-ax_shuffle.legend(handles=legend_handles, loc="upper right", frameon=False, fontsize=st.FS_TICK, handletextpad=0.3,
-                  labelspacing=0.35, borderaxespad=0.1)
-st.panel_letter(fig, ax_accuracy, "a", dx_in=-0.40)
-st.panel_letter(fig, ax_shuffle, "b", dx_in=-0.40)
-print(accuracy.round(2).to_string())
+legend_handles = [Line2D([], [], label="DNA-LLM, intact DNA", **st.mk("o", COLORS["dna_real"])),
+                  Line2D([], [], label="Embedding shuffle", **st.mk("o", COLORS["dna_shuffled"])),
+                  Line2D([], [], label="Text-only model", **st.mk("o", COLORS["text_only"])),
+                  Line2D([], [], label="ClinVar DNA-only", **st.mk("o", COLORS["dna_only"])),
+                  Line2D([], [], label="ClinVar DNA+evidence", **st.mk("o", COLORS["dna_real"]))]
+st.shared_legend(fig, legend_handles, ncol=5, y=0.19 / FIG_H, x=0.5, handletextpad=0.25, columnspacing=1.1)
+for ax, letter in zip((ax_question, ax_gene, ax_clinvar), "abc"):
+    st.panel_letter(fig, ax, letter, dx_in=-0.36 if letter != "b" else -0.12)
 st.save(fig, "figS7")

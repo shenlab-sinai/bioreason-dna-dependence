@@ -66,6 +66,12 @@ reliabilities on the training rows: 0.4953, 0.747, 0.8472, 0.8961, 0.9481, 0.980
 from a different gene with the opposite label; random seed 0), and `evidence_swap_donor_id` the donor of the evidence swap
 (the same donor, defined for the 1,000-variant subset).
 
+`clinvar_test_conseq_swap_donors.csv`, one row per test variant (`in_test_1k` marks the 1,000-variant test subset):
+`cq` is the most severe ClinVar molecular consequence class (`missense`, `synonymous`, `nonsense`, `splice site`,
+`intronic`, `UTR`, `other`, or `unannotated`), and `partner_id` (`partner_label`, `partner_gene`, `partner_cq`) is the
+consequence-matched DNA-swap donor (different gene, opposite label, same `cq`; random seed 0; produced by
+`experiments/conseq_swap/build_conseq_swap.py`).
+
 `clinvar_mismatched_evidence_donors.csv`: the mismatched-evidence model. Each variant's DNA was paired with the gene,
 chromosome and evidence record of `donor_variation_id`, a variant of the same set from a different gene (fixed random
 permutation), in training (`set` = `train`, `val`) and testing (`test`, `test_1k_json`).

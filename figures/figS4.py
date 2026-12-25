@@ -1,4 +1,4 @@
-"""Fig 5. Influence of reasoning traces on final predictions.
+"""Fig S4. Influence of reasoning traces on final predictions.
 
 a  Trace swap (forced choice): percentage of answers equal to the answer argued by the inserted donor trace, among
    examples answered correctly with the model's own trace (Wilson 95% CI). Light markers: donor trace with every
@@ -9,7 +9,7 @@ b  Trace truncation: accuracy when the model answers after the first 0 to 100% o
 c  KEGG traces that state a genomic position: percentage in which the position is correct and percentage in which it
    occurs verbatim in the training traces (intact DNA; Wilson 95% CIs).
 
-Data: figures/data/fig5_*.csv (written by export/export_fig5.py).
+Data: figures/data/figS4_*.csv (written by export/export_figS4.py).
 """
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -21,10 +21,10 @@ from style import COLORS, INK
 PURPLE, LIGHT_PURPLE, DARK_PURPLE = COLORS["reasoning"], COLORS["reasoning_light"], COLORS["dark_purple"]
 MARKER = {"1.7B": "o", "4B": "s", "held-out gene": "^"}   # marker = model, the same in a, b and c
 
-trace_swap = st.data("fig5_a_trace_swap.csv")
-clinvar_truncation = st.data("fig5_b_clinvar_truncation.csv")
-kegg_truncation = st.data("fig5_b_kegg_truncation.csv")
-kegg_claims = st.data("fig5_c_kegg_claims.csv")
+trace_swap = st.data("figS4_a_trace_swap.csv")
+clinvar_truncation = st.data("figS4_b_clinvar_truncation.csv")
+kegg_truncation = st.data("figS4_b_kegg_truncation.csv")
+kegg_claims = st.data("figS4_c_kegg_claims.csv")
 
 # ---------------------------------------------------------------- layout (inches)
 FIG_W, FIG_H = st.WIDTH_2COL, 3.90
@@ -147,4 +147,4 @@ fig.legend(handles=[Line2D([], [], label="1.7B", **st.mk("o", PURPLE)), Line2D([
                     Patch(fc=LIGHT_PURPLE, ec=INK, lw=0.5, label="Donor trace, answer-naming sentences removed")],
            loc="upper center", bbox_to_anchor=(0.5, 0.22 / FIG_H), ncol=5, frameon=False, fontsize=st.FS_TICK,
            handlelength=1.3, handletextpad=0.4, columnspacing=1.2, borderaxespad=0)
-st.save(fig, "fig5")
+st.save(fig, "figS4")

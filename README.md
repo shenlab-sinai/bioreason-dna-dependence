@@ -1,53 +1,88 @@
-# Training text shapes DNA dependence in BioReason-style models
+# Training text shapes DNA use in multimodal language models for variant interpretation
 
-Code, data splits and figure data for the manuscript by Adarsh Ramamurthy and Li Shen.
+Code, data splits, analysis results and figure data for the manuscript by Adarsh Ramamurthy and Li Shen.
 
 The models follow the BioReason design (frozen Nucleotide Transformer v2 encoder, trained linear projection, Qwen3 with LoRA).
 This repository contains the training and evaluation code used for the paper, the exact KEGG and ClinVar split assignments
-(including the 1,000-variant ClinVar evaluation subsets and the fixed test-time perturbations), and the plotting scripts with
-the data files they read.
+(including the 1,000-variant ClinVar evaluation subsets and the fixed test-time perturbations, both random and
+consequence-matched), the code and results for the gene-homology (Ensembl paralogy) and direct DNA-window sequence
+similarity (`minimap2`) audits, and the plotting scripts with the data files they read.
 
-## Regenerate a figure (no cluster access needed)
+## Regenerate any figure (no cluster access needed)
 
-The plotting scripts read only the tables in `figures/data/`.
+The plotting scripts match the current manuscript directly: **3 main figures** (`fig1.py`–`fig3.py`) and **8 supplementary
+figures** (`figS1.py`–`figS8.py`). Every script reads only the tables in `figures/data/`.
 
 ```bash
 pip install -r figures/requirements.txt
-python figures/fig3.py          # writes figures/output/fig3.pdf and fig3.png
+python figures/fig1.py          # writes figures/output/fig1.pdf and fig1.png
 ```
 
-Every figure works the same way. The script names follow an earlier version of the manuscript, so the mapping to the
-figure numbers in the published paper is:
+| Script | Paper figure | Contents |
+| --- | --- | --- |
+| `figures/fig1.py` | Fig. 1 | KEGG schematic, DNA perturbations, gene-name masking and baselines |
+| `figures/fig2.py` | Fig. 2 | ClinVar DNA contributions, full-test macro-F1 and evidence gain |
+| `figures/fig3.py` | Fig. 3 | ClinVar hint-reliability sweep (DNA contribution, conflicts, hint removal) |
+| `figures/figS1.py` | Fig. S1 | BioReason-style architecture, example prompts and perturbations (schematic; reads no data) |
+| `figures/figS2.py` | Fig. S2 | KEGG models trained and tested with the gene name masked |
+| `figures/figS3.py` | Fig. S3 | ClinVar follow rates, log odds and prediction changes (alluvial) |
+| `figures/figS4.py` | Fig. S4 | Reasoning traces: trace swap, truncation and KEGG position claims |
+| `figures/figS5.py` | Fig. S5 | GRPO on ClinVar reasoning models |
+| `figures/figS6.py` | Fig. S6 | KEGG and ClinVar trace claim audits |
+| `figures/figS7.py` | Fig. S7 | KEGG and ClinVar training replicates |
+| `figures/figS8.py` | Fig. S8 | DNA follow rate across all models in the study |
 
-| Script | Paper figure |
-| --- | --- |
-| `fig1.py` | Fig. S1 (schematic; reads no data) |
-| `fig2.py` | Fig. 1, and panel d is Fig. S2 |
-| `fig3.py` | Fig. 2, and panels a, e and f are Fig. S3 |
-| `fig4.py` | Fig. 3 |
-| `fig5.py` | Fig. S4 |
-| `figS7.py` | Fig. S5 |
-| `figS8.py` | Fig. S6 |
-| `figS9.py` | Fig. S7 |
-| `figS10.py` | Fig. S8 |
+The paper figures use Nimbus Sans; if it is not installed, matplotlib falls back to another sans-serif font and the
+layout shifts slightly.
 
-Figs. S2 and S3 are drawn as panels of `fig2.py` and `fig3.py` here; the paper presents them as separate figures from
-the same data. The paper figures use Nimbus Sans; if it is not installed, matplotlib falls back to another sans-serif
-font and the layout shifts slightly.
+## Reproduce the consequence-swap, gene-homology and DNA-window similarity analyses
+
+Each of the three additional analyses has its own folder under `experiments/` containing both the scripts and the
+published result tables (`results/`), plus a local `README.md` with exact commands:
+
+- **Consequence-matched DNA swap** (`experiments/conseq_swap/`, Supplementary Table S11 and Note S16):
+  - Fixed matched donor assignments are in `splits/clinvar/clinvar_test_conseq_swap_donors.csv`; summary tables are in
+    `experiments/conseq_swap/results/` (`conseq_matchability.csv`, `cq_results.csv`, `cq_follow.csv`, `cq_by_class.csv`).
+  - Full reproduction: run `build_conseq_swap.py`, evaluate the main DNA-only and DNA+evidence checkpoints with
+    `run_eval_conseq.bsub` / `sh_eval_conseq.sh`, and score with `analyze_conseq_swap.py`.
+- **Gene-level homology / Ensembl paralogy** (`experiments/paralog/`, Methods and Note S15):
+  - Archived Ensembl Compara REST responses for all 1,678 ClinVar validation and test genes are in
+    `experiments/paralog/results/paralog_cache.tar.gz`, with text summaries in `paralog_overlap.txt` and
+    `paralog_free_rescore.txt`.
+  - No cluster access needed to verify the overlap and paralog-free rescoring (requires the HGNC complete set
+    `hgnc_complete_set.txt`, reading `splits/clinvar/clinvar_splits.csv` and `figures/data/clinvar_per_variant.csv`):
+    ```bash
+    python experiments/paralog/summarize_paralogs.py --hgnc /path/to/hgnc_complete_set.txt
+    python experiments/paralog/rescore_paralog_free.py --hgnc /path/to/hgnc_complete_set.txt
+    ```
+  - To re-query Ensembl Compara live, run `python experiments/paralog/paralogy.py` first.
+- **Direct DNA-window sequence similarity** (`experiments/seqsim/`, Results, Methods, Note S15 and Table S18):
+  - Full `minimap2` v2.24 (`-x asm20 -f 2000 -c --eqx -N 50`, >=90% query coverage) overlap tables and ClinVar
+    sensitivity rescoring outputs are in `experiments/seqsim/results/` (`seqsim_summary.csv`, `kegg_seqsim_table.csv`,
+    `clinvar_2048_hits.csv`, `clinvar_2048_hit_gene_pairs.csv`, `clinvar_4096_hit_gene_pairs.csv`,
+    `clinvar_seqsim_rescore.csv`, `clinvar_seqsim_swaps.csv`).
+  - Verify the ClinVar full-test macro-F1 sensitivity check locally (no cluster access or `minimap2` needed):
+    ```bash
+    python experiments/seqsim/run_seqsim.py --rescore_only
+    ```
+  - Full reproduction from source ClinVar and KEGG parquets (requires `minimap2` v2.24 on `PATH`):
+    ```bash
+    python experiments/seqsim/run_seqsim.py --threads 8
+    ```
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `figures/` | Plotting scripts (`figN.py`), shared style (`style.py`) and plotted values (`data/`, described in `figures/data/README.md`) |
+| `figures/` | Plotting scripts (`fig1.py`–`fig3.py`, `figS1.py`–`figS8.py`), shared style (`style.py`) and plotted values (`data/`, described in `figures/data/README.md`) |
 | `figures/export/` | Scripts that write `figures/data/` from the evaluation outputs and analysis tables |
-| `splits/` | KEGG and ClinVar split assignments, evaluation subsets and perturbation donors (`splits/README.md`) |
+| `splits/` | KEGG and ClinVar split assignments, evaluation subsets and perturbation donors, including consequence-matched donors (`splits/README.md`) |
 | `bioreason/`, `train_dna_qwen.py`, `train_grpo.py` | DNA-LLM model code, supervised fine-tuning and GRPO training |
 | `eval_kegg_dna_vllm.py`, `clinvar/eval_clinvar_independent_vllm.py` | KEGG and ClinVar evaluation (vLLM, greedy decoding), including the DNA perturbations |
 | `clinvar/` | ClinVar dataset construction (parsing, gene-disjoint split, DNA windows, sequence-motif and AlphaGenome evidence, prompts) and the gpt-oss-120b reasoning traces |
 | `probe/` | Perturbation files, trace swap and truncation tests, NT embedding extraction and classical baselines |
 | `jobs/` | LSF launchers for the training and evaluation runs |
-| `experiments/` | Per-analysis scripts: hint-reliability models, ClinVar model runs, KEGG tests, released BioReason (Evo 2) checkpoints, statistics (`experiments/README.md`) |
+| `experiments/` | Per-analysis scripts and results: KEGG tests, ClinVar models, hint reliability, released BioReason (Evo 2) checkpoints, consequence-matched swaps (`conseq_swap/`), gene homology (`paralog/`), DNA-window sequence similarity (`seqsim/`), and statistics (`experiments/README.md`) |
 
 `jobs/*.sh` and the launchers in `experiments/` show the exact arguments of each run; they were written for an LSF
 cluster (`bsub`, environment modules) and use GPUs with CUDA 13. `requirements.txt` pins the training and evaluation
@@ -62,7 +97,7 @@ Scripts and launchers find their inputs and outputs through four environment var
 | `BIOREASON_CODE` | This repository |
 | `BIOREASON_DATA` | Datasets, model checkpoints and evaluation outputs (e.g. `kegg_data/`, `clinvar_data/`, `clinvar_eval_data/`, `hint_data/`, `clinvar_evals/`, `probe_out/`, `venv_bioreason/`, `hf_cache_models/`) |
 | `BIOREASON_WORK` | Working space: caches, logs and intermediate outputs (`cache/`, `outputs/`) |
-| `BIOREASON_ANALYSIS` | Analysis tables written by `experiments/` (`clinvar_models/`, `hint_reliability/`, `kegg_stats/`, `statistics/`, `reanalysis/`, ...) and `kegg_heldout_splits.csv` |
+| `BIOREASON_ANALYSIS` | Analysis tables written by `experiments/` (`clinvar_models/`, `hint_reliability/`, `kegg_stats/`, `conseq_swap/`, `seqsim/`, `statistics/`, `reanalysis/`, ...) and `kegg_heldout_splits.csv` |
 
 The `#BSUB` header lines of the launchers name a placeholder project (`<project>`) and write logs to `logs/`; adjust them
 to your cluster. The training and evaluation code is the code that produced the paper's results, with file and folder
@@ -79,6 +114,7 @@ names, labels and paths made descriptive for this release. Models selected by lo
 | DNA windows | GRCh38 primary assembly (GENCODE), 4,096 bp around each ClinVar variant (`clinvar/fetch_dna_sequences.py`) |
 | AlphaGenome predictions | AlphaGenome API (requires an API key), 1 Mb interval around each variant (`clinvar/fetch_ag_local_full_biosample.py`) |
 | Transcription-factor motifs | JASPAR 2024 CORE vertebrates non-redundant (`clinvar/fetch_local_motif_features.py`) |
+| Gene homology and sequence alignment | Ensembl Compara REST API (`/homology/symbol/human`, `type=paralogues`; archived responses in `experiments/paralog/results/paralog_cache.tar.gz`), HGNC complete set (`hgnc_complete_set.txt`), and `minimap2` v2.24 |
 | Models | `InstaDeepAI/nucleotide-transformer-v2-500m-multi-species`, `Qwen/Qwen3-1.7B`, `Qwen/Qwen3-4B`, `openai/gpt-oss-120b` (teacher traces); released BioReason (Evo 2) checkpoints `mims-harvard/bio-posttrain-qwen3-1.7b-dna-sft` and `-rl` |
 
 ## Rebuilding the data tables
@@ -86,7 +122,7 @@ names, labels and paths made descriptive for this release. Models selected by lo
 With the environment variables set, `python splits/build_split_tables.py` rewrites `splits/`, and
 `python figures/export/export_figN.py` rewrites `figures/data/figN_*.csv` from the per-example evaluation outputs and the
 analysis tables. Both reproduce the files in this repository exactly, and every figure rendered from `figures/data/`
-matches the corresponding paper figure in the table above.
+matches the corresponding figure in the paper.
 
 ## License
 

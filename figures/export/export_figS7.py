@@ -1,72 +1,61 @@
-"""Write the plotted values of Fig. S7 (GRPO) to figures/data/figS7_*.csv. Needs the evaluation outputs ($BIOREASON_DATA, $BIOREASON_ANALYSIS).
+"""Write the plotted values of Fig. S7 (training replicates) to figures/data/figS7_*.csv. Needs the evaluation outputs ($BIOREASON_DATA, $BIOREASON_ANALYSIS).
 
-Accuracies and paired discordant counts are recomputed from per-example predictions (greedy decoding), paired on
-variation_id.
+a, b: KEGG held-out-question and held-out-gene splits; main 1.7B model, replicates A and B, and the 4B model.
+c: ClinVar full-test macro-F1 (final checkpoint) of each training run, from per-example predictions.
+Training seeds: ClinVar main = 24, replicate A = 23, replicate B = 25; KEGG main = 23, replicates A and B = 24 and 25.
 """
+import glob
+import re
+
 import pandas as pd
+from sklearn.metrics import f1_score
 
 import paths
-from eval_loader import load   # per-example evaluation loader (experiments/clinvar_models/eval_loader.py)
-from style import mcnemar, paired_wald
+from style import mcnemar
 
-SUBSET_1_IDS = set(pd.read_parquet(f"{paths.CLINVAR_EVAL_DATA}/greedy_trace_subset/test_1k.parquet", columns=["variation_id"])
-                   .variation_id.astype(str))
-REASONING_4B_SFT = "eval_clinvar_json_evidence_gptoss_reasoning_delta_full_nt_4b_greedy1k_{}_latestckpt"
+kegg_results = pd.read_csv(f"{paths.KEGG_STATS_DIR}/kegg_results.csv").set_index("tag")
+kegg_contributions = pd.read_csv(f"{paths.KEGG_STATS_DIR}/kegg_dna_contribution.csv")
 
 
-def is_correct(eval_dir, subset=None):
-    """Per-variant correctness (indexed by variation_id) of one evaluation output directory."""
-    predictions, _ = load(eval_dir if eval_dir.startswith("/") else f"{paths.CLINVAR_EVAL_ARCHIVE}/{eval_dir}")
-    predictions = predictions.drop_duplicates("variation_id").set_index("variation_id")
-    if subset is not None:
-        predictions = predictions[predictions.index.isin(subset)]
-    return predictions.predicted_label.astype(str).str.lower() == predictions.ground_truth.astype(str).str.lower()
+def parse_wilson(text):
+    """(lo, hi) from a Wilson interval stored as text, e.g. "[89.2,95.2]"."""
+    return tuple(float(value) for value in re.findall(r"[-+]?\d+\.?\d*", text)[:2])
 
 
-def discordant_counts(correct_a, correct_b):
-    """(wins of a, wins of b, n, accuracy a, accuracy b) on the variants evaluated in both."""
-    shared = correct_a.index.intersection(correct_b.index)
-    a, b = correct_a.loc[shared], correct_b.loc[shared]
-    return int((a & ~b).sum()), int((~a & b).sum()), len(shared), 100 * a.mean(), 100 * b.mean()
+def kegg_evaluation_tags(split, tag_prefix):
+    """(model size, run, intact tag, embedding-shuffle tag, text-only tag) of every KEGG model on one held-out split."""
+    return [("1.7B", "main", f"A_{tag_prefix}_dna_1p7b_none", f"A_{tag_prefix}_dna_1p7b_embshuf", f"A_{tag_prefix}_txt_1p7b_none"),
+            ("1.7B", "replicate A", f"D_{split}_dna_1p7b_s24_none", f"D_{split}_dna_1p7b_s24_shuffle", f"D_{split}_textonly_1p7b_s24_textonly"),
+            ("1.7B", "replicate B", f"D_{split}_dna_1p7b_s25_none", f"D_{split}_dna_1p7b_s25_shuffle", f"D_{split}_textonly_1p7b_s25_textonly"),
+            ("4B", "main", f"D_{split}_dna_4b_s23_none", f"D_{split}_dna_4b_s23_shuffle", f"D_{split}_textonly_4b_s23_textonly")]
 
 
-# a: 4B reasoning-model accuracy on the two disjoint 1,000-variant test subsets
-correct = {
-    ("subset 1", "SFT"): is_correct(REASONING_4B_SFT.format("none")),
-    ("subset 1", "GRPO"): is_correct("eval_clinvar_ctrl4b_ck200_none_1k"),
-    ("subset 1", "GRPO + perception"): is_correct("eval_clinvar_prc4b_ck200_none_1k"),
-    ("subset 2", "SFT"): is_correct("eval_clinvar_sft4b_none_1kb"),
-    ("subset 2", "GRPO"): is_correct("eval_clinvar_ctrl4b_ck200_none_1kb"),
-    ("subset 2", "GRPO + perception"): is_correct("eval_clinvar_prc4b_ck200_none_1kb"),
+accuracy_rows, test_rows = [], []
+for split, tag_prefix, split_name in (("question", "q", "held-out question"), ("gene", "g", "held-out gene")):
+    for size, run, intact_tag, shuffle_tag, text_only_tag in kegg_evaluation_tags(split, tag_prefix):
+        for condition, tag in (("intact DNA", intact_tag), ("embedding shuffle", shuffle_tag), ("text-only model", text_only_tag)):
+            result = kegg_results.loc[tag]
+            accuracy_rows.append((split_name, size, run, condition, int(result.n), result.acc_loose, *parse_wilson(result.wilson)))
+        pair = kegg_contributions[(kegg_contributions.intact == intact_tag) & (kegg_contributions.perturbed == shuffle_tag)].iloc[0]
+        test_rows.append((split_name, size, run, int(pair.n), int(pair.W), int(pair.L), mcnemar(pair.W, pair.L)))
+paths.write(pd.DataFrame(accuracy_rows, columns=["split", "model_size", "run", "condition", "n", "accuracy", "lo", "hi"]),
+            "figS7_ab_kegg_accuracy.csv")
+paths.write(pd.DataFrame(test_rows, columns=["split", "model_size", "run", "n", "W", "L", "mcnemar_p"]),
+            "figS7_ab_kegg_intact_vs_embshuf.csv")
+
+CLINVAR_EVALUATIONS = {
+    ("DNA-only", "main"): f"{paths.CLINVAR_EVAL_OUTPUTS}/eval_clinvar_dna_s24_ep4_none_full",
+    ("DNA-only", "replicate A"): f"{paths.CLINVAR_EVAL_ARCHIVE}/eval_clinvar_dna4_none_full",
+    ("DNA-only", "replicate B"): f"{paths.CLINVAR_EVAL_OUTPUTS}/eval_clinvar_dna_s25_ep4_none_full",
+    ("DNA+evidence", "main"): f"{paths.CLINVAR_EVAL_OUTPUTS}/eval_clinvar_fus_s24_ep4_none_full",
+    ("DNA+evidence", "replicate A"): f"{paths.CLINVAR_EVAL_OUTPUTS}/eval_clinvar_fus_s23_ep4_none_full",
+    ("DNA+evidence", "replicate B"): f"{paths.CLINVAR_EVAL_OUTPUTS}/eval_clinvar_fus_s25_ep4_none_full",
 }
-no_reasoning = is_correct(f"{paths.CLINVAR_EVAL_OUTPUTS}/eval_clinvar_fus_s24_ep4_none_full", SUBSET_1_IDS)   # DNA+evidence main model
 rows = []
-for (subset, training), model_correct in correct.items():
-    wins = losses = p_value = None
-    if training != "SFT":
-        wins, losses, _, _, _ = discordant_counts(model_correct, correct[(subset, "SFT")])
-        p_value = mcnemar(wins, losses)
-    rows.append((subset, "4B reasoning model", training, int(model_correct.sum()), len(model_correct),
-                 100 * model_correct.mean(), wins, losses, p_value))
-rows.append(("subset 1", "DNA+evidence model, no reasoning", "none", int(no_reasoning.sum()), len(no_reasoning),
-             100 * no_reasoning.mean(), None, None, None))
-accuracy_table = pd.DataFrame(rows, columns=["subset", "model", "training", "k", "n", "accuracy", "W_vs_sft", "L_vs_sft",
-                                             "mcnemar_p_vs_sft"])
-accuracy_table[["W_vs_sft", "L_vs_sft"]] = accuracy_table[["W_vs_sft", "L_vs_sft"]].astype("Int64")
-paths.write(accuracy_table, "figS7_a_accuracy.csv")
-
-# b: DNA contribution under embedding shuffle, subset 1
-EMBEDDING_SHUFFLE_PAIRS = [
-    ("1.7B", "SFT", "eval_grpo_json_evidence_1p7b_sft_test_1k_greedy_none", "eval_grpo_json_evidence_1p7b_sft_test_1k_greedy_shuffle"),
-    ("1.7B", "GRPO + perception", "eval_clinvar_prc17_ck200_none_1k", "eval_clinvar_prc17_ck200_shuffle_1k"),
-    ("4B", "SFT", REASONING_4B_SFT.format("none"), REASONING_4B_SFT.format("shuffle")),
-    ("4B", "GRPO", "eval_clinvar_ctrl4b_ck200_none_1k", "eval_clinvar_ctrl4b_ck200_shuffle_1k"),
-    ("4B", "GRPO + perception", "eval_clinvar_prc4b_ck200_none_1k", "eval_clinvar_prc4b_ck200_shuffle_1k"),
-]
-rows = []
-for size, training, intact_dir, shuffled_dir in EMBEDDING_SHUFFLE_PAIRS:
-    wins, losses, n, accuracy_intact, accuracy_shuffled = discordant_counts(is_correct(intact_dir), is_correct(shuffled_dir))
-    contribution, lo, hi = paired_wald(wins, losses, n, 0.95)
-    rows.append((size, training, n, accuracy_intact, accuracy_shuffled, wins, losses, contribution, lo, hi, mcnemar(wins, losses)))
-paths.write(pd.DataFrame(rows, columns=["model_size", "training", "n", "accuracy_intact", "accuracy_embedding_shuffle", "W", "L",
-                                        "dna_contribution", "lo", "hi", "mcnemar_p"]), "figS7_b_embshuf_contribution.csv")
+for (model, run), eval_dir in CLINVAR_EVALUATIONS.items():
+    predictions = pd.read_csv(sorted(glob.glob(f"{eval_dir}/eval_test_*.csv"))[-1], dtype={"variation_id": str})
+    predictions = predictions.drop_duplicates("variation_id")
+    macro_f1 = 100 * f1_score(predictions.ground_truth.astype(str).str.lower(), predictions.predicted_label.astype(str).str.lower(),
+                              average="macro")
+    rows.append((model, run, len(predictions), macro_f1))
+paths.write(pd.DataFrame(rows, columns=["model", "run", "n", "macro_f1"]), "figS7_c_clinvar_macro_f1.csv")

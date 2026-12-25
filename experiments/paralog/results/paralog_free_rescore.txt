@@ -1,0 +1,14 @@
+paralog-free genes: 385 of 1111
+paralog-free variants: 2590 of 9998
+  pathogenic fraction: 48.4%
+
+DNA-only:
+  full test  (n=9998): macro-F1 85.85  acc 85.86
+  paralog-free (n=2590): macro-F1 84.07 (95% CI 82.22 to 85.92)  acc 84.13
+  difference: -1.79 pp
+
+DNA+evidence:
+  full test  (n=9998): macro-F1 85.45  acc 85.47
+  paralog-free (n=2590): macro-F1 85.65 (95% CI 84.01 to 87.34)  acc 85.71
+  difference: +0.20 pp
+

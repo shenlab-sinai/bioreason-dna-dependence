@@ -1,0 +1,10 @@
+cq,n_1k,n_1k_benign,n_1k_pathogenic,n_matchable,pool_benign_test,pool_pathogenic_test
+missense,153,30,123,153,339,1245
+synonymous,156,155,1,156,1625,13
+nonsense,121,0,121,121,2,1177
+splice site,88,0,88,88,2,733
+intronic,99,97,2,99,1023,64
+UTR,10,9,1,10,66,3
+other,1,1,0,1,2,2
+unannotated,372,199,173,372,1940,1762
+TOTAL,1000,491,509,1000,4999,4999
